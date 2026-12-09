@@ -3,7 +3,7 @@
 Applicazione per i **clienti delle officine**: il libretto digitale sempre con sé.
 
 - Kotlin 2.0.21 · AGP 8.7.3 · Gradle 8.9
-- `minSdk 30` (Android 11) · `targetSdk 35` · package `net.officineitalia.app`
+- `minSdk 30` (Android 11) · `targetSdk 36` · package `net.officineitalia.app`
 - Nessuna dipendenza Google Play Services / Firebase
 
 > Questo repository contiene **solo il client Android**. Il backend web e il
@@ -12,7 +12,7 @@ Applicazione per i **clienti delle officine**: il libretto digitale sempre con s
 
 ## Requisiti e compilazione
 
-Servono **JDK 17** e **Android SDK 35**. Imposta i percorsi del tuo ambiente,
+Servono **JDK 17** e **Android SDK 36**. Imposta i percorsi del tuo ambiente,
 poi usa il wrapper Gradle incluso:
 
 ```bash
