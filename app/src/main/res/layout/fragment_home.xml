@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/carbon_850">
+
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipe"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        >
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="96dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Intestazione: saluto e nome -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="20dp"
+                    android:paddingTop="28dp"
+                    android:paddingBottom="18dp">
+
+                    <!-- Marchio: presenza discreta in cima alla home -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="18dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/logo_officineitalia" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="9dp"
+                            android:fontFamily="@font/barlow_condensed_bold"
+                            android:letterSpacing="-0.01"
+                            android:text="@string/app_name"
+                            android:textColor="@color/ink_200"
+                            android:textSize="17sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/saluto"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/barlow_medium"
+                        android:text="@string/home_saluto"
+                        android:textColor="@color/ink_600"
+                        android:textSize="11sp"
+                        android:letterSpacing="0.16" />
+
+                    <TextView
+                        android:id="@+id/nomeUtente"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/barlow_condensed_bold"
+                        android:textColor="@color/ink_100"
+                        android:textSize="32sp"
+                        android:letterSpacing="-0.01"
+                        tools:text="Mario Rossi"
+                        xmlns:tools="http://schemas.android.com/tools" />
+                </LinearLayout>
+
+                <!-- Banner offline -->
+                <TextView
+                    android:id="@+id/bannerOffline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="20dp"
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/bg_badge_warn"
+                    android:fontFamily="@font/barlow_medium"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="9dp"
+                    android:text="@string/home_solo_locale"
+                    android:textColor="@color/warn_500"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
+                <!-- Elenco veicoli -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/lista"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false"
+                    android:paddingHorizontal="20dp"
+                    tools:listitem="@layout/riga_veicolo"
+                    xmlns:tools="http://schemas.android.com/tools" />
+
+                <!-- Stato vuoto -->
+                <LinearLayout
+                    android:id="@+id/vuoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:paddingHorizontal="40dp"
+                    android:paddingVertical="48dp"
+                    android:visibility="gone">
+
+                    <View
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/bg_badge_neutral"
+                        android:backgroundTint="@color/carbon_750" />
+
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_marginTop="-48dp"
+                        android:src="@drawable/ic_car"
+                        app:tint="@color/ink_600"
+                        android:contentDescription="@null" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="32dp"
+                        android:fontFamily="@font/barlow_condensed_semibold"
+                        android:gravity="center"
+                        android:text="@string/home_nessun_veicolo_titolo"
+                        android:textColor="@color/ink_100"
+                        android:textSize="22sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="@font/barlow_regular"
+                        android:gravity="center"
+                        android:lineSpacingMultiplier="1.3"
+                        android:text="@string/home_nessun_veicolo_testo"
+                        android:textColor="@color/ink_400"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <!-- Errore -->
+                <LinearLayout
+                    android:id="@+id/errore"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:paddingHorizontal="40dp"
+                    android:paddingVertical="40dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/testoErrore"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/barlow_regular"
+                        android:gravity="center"
+                        android:text="@string/errore_rete"
+                        android:textColor="@color/ink_400"
+                        android:textSize="14sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnRiprova"
+                        style="@style/Widget.OfficineItalia.Button.Outline"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="@string/azione_riprova" />
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <!-- Aggiungi un veicolo personale (D51) -->
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fabAggiungiVeicolo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="20dp"
+        android:backgroundTint="@color/red_500"
+        android:text="@string/veicolo_aggiungi"
+        android:textColor="@color/white"
+        app:icon="@drawable/ic_add"
+        app:iconTint="@color/white" />
+
+    <!-- Caricamento iniziale -->
+    <ProgressBar
+        android:id="@+id/progresso"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="center"
+        android:indeterminateTint="@color/red_500" />
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

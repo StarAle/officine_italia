@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Carbonio: il disco bianco del marchio risalta sull'icona -->
+    <color name="ic_launcher_background">#0C0F12</color>
+</resources>

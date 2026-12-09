@@ -1,0 +1,38 @@
+# Build e cache locali
+.gradle/
+.kotlin/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Configurazione locale e credenziali (MAI nel repository)
+local.properties
+keystore.properties
+keystore/
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+secrets/
+secrets.*
+*.env
+
+# Output dell'app
+*.apk
+*.aab
+app/release/
+app/debug/
+
+# IDE e sistema
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+*.log
+*.hprof
+
+# File che il progetto non usa (niente Firebase/Play Services)
+google-services.json

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- La splash di sistema disegna l'icona a 192 dp: l'overlay la replica. -->
+    <dimen name="avvio_marchio">192dp</dimen>
+    <dimen name="avvio_testi_offset">150dp</dimen>
+</resources>

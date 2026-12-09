@@ -1,0 +1,124 @@
+package net.officineitalia.app.data.local
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+
+/**
+ * Database locale dell'app (D55: offline-first).
+ *
+ * Il telefono è la fonte di verità finché un veicolo non viene collegato a
+ * un'officina. Ogni veicolo ha uno stato:
+ *
+ *   - `locale`     → esiste SOLO qui;
+ *   - `collegato`  → esiste anche sul server; gli interventi non sincronizzati
+ *                    vengono inviati in background.
+ *
+ * SQL esplicito, nessun ORM e nessun annotation processor: coerente con lo
+ * stile del progetto.
+ */
+class LocalDb(context: Context) : SQLiteOpenHelper(context, NOME, null, VERSIONE) {
+
+    override fun onCreate(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE veicoli (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                server_id INTEGER NULL,
+                targa TEXT NOT NULL,
+                targa_norm TEXT NOT NULL UNIQUE,
+                marca TEXT NULL,
+                modello TEXT NULL,
+                anno INTEGER NULL,
+                vin TEXT NULL,
+                colore TEXT NULL,
+                alimentazione TEXT NULL,
+                km_attuale INTEGER NULL,
+                stato TEXT NOT NULL DEFAULT 'locale',
+                creato_il INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+
+        db.execSQL(
+            """
+            CREATE TABLE interventi (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                veicolo_id INTEGER NOT NULL,
+                server_id INTEGER NULL,
+                data_intervento TEXT NOT NULL,
+                data_richiamo TEXT NULL,
+                km_richiamo INTEGER NULL,
+                client_uuid TEXT NOT NULL UNIQUE,
+                sincronizzato INTEGER NOT NULL DEFAULT 0,
+                creato_il INTEGER NOT NULL,
+                FOREIGN KEY (veicolo_id) REFERENCES veicoli(id) ON DELETE CASCADE
+            )
+            """.trimIndent()
+        )
+
+        db.execSQL(
+            """
+            CREATE TABLE operazioni (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                intervento_id INTEGER NOT NULL,
+                tipo TEXT NOT NULL,
+                descrizione TEXT NOT NULL,
+                km INTEGER NULL,
+                costo REAL NULL,
+                ordine INTEGER NOT NULL DEFAULT 0,
+                FOREIGN KEY (intervento_id) REFERENCES interventi(id) ON DELETE CASCADE
+            )
+            """.trimIndent()
+        )
+
+        db.execSQL("CREATE INDEX idx_interventi_veicolo ON interventi(veicolo_id, data_intervento)")
+        db.execSQL("CREATE INDEX idx_operazioni_intervento ON operazioni(intervento_id, ordine)")
+
+        // Scadenze: solo locali finché il veicolo è locale; il server le ha
+        // per i veicoli collegati ma qui restano utili per l'offline.
+        db.execSQL(
+            """
+            CREATE TABLE scadenze (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                veicolo_id INTEGER NOT NULL,
+                server_id INTEGER NULL,
+                tipo TEXT NOT NULL,
+                data_scadenza TEXT NOT NULL,
+                descrizione TEXT NULL,
+                km_scadenza INTEGER NULL,
+                stato TEXT NOT NULL DEFAULT 'attiva',
+                FOREIGN KEY (veicolo_id) REFERENCES veicoli(id) ON DELETE CASCADE
+            )
+            """.trimIndent()
+        )
+
+        db.execSQL(
+            "CREATE TABLE preferenze (chiave TEXT PRIMARY KEY, valore TEXT NULL)"
+        )
+    }
+
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        // In v1 lo schema locale è ricostruibile: i dati nascono dall'utente
+        // o si riscaricano dal server. Non si fanno migrazioni distruttive
+        // silenziose: si ricrea e si riallinea al prossimo sync.
+        db.execSQL("DROP TABLE IF EXISTS preferenze")
+        db.execSQL("DROP TABLE IF EXISTS scadenze")
+        db.execSQL("DROP TABLE IF EXISTS operazioni")
+        db.execSQL("DROP TABLE IF EXISTS interventi")
+        db.execSQL("DROP TABLE IF EXISTS veicoli")
+        onCreate(db)
+    }
+
+    override fun onConfigure(db: SQLiteDatabase) {
+        db.setForeignKeyConstraintsEnabled(true)
+    }
+
+    companion object {
+        const val NOME = "officineitalia.db"
+        const val VERSIONE = 1
+
+        const val STATO_LOCALE = "locale"
+        const val STATO_COLLEGATO = "collegato"
+    }
+}

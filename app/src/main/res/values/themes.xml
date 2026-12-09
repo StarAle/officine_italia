@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ============================================================ Tema -->
+    <style name="Theme.OfficineItalia" parent="Theme.MaterialComponents.NoActionBar">
+        <!-- Superfici e testo -->
+        <item name="android:colorBackground">@color/carbon_850</item>
+        <item name="colorSurface">@color/carbon_800</item>
+        <item name="colorOnSurface">@color/ink_100</item>
+        <item name="colorOnBackground">@color/ink_100</item>
+        <item name="colorPrimary">@color/red_500</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryVariant">@color/red_600</item>
+        <item name="colorSecondary">@color/ink_400</item>
+        <item name="colorOnSecondary">@color/carbon_900</item>
+        <item name="colorError">@color/red_500</item>
+
+        <!-- Stato con barra di sistema: stessa tinta del fondo -->
+        <item name="android:statusBarColor">@color/carbon_900</item>
+        <item name="android:navigationBarColor">@color/carbon_900</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowBackground">@color/carbon_850</item>
+
+        <item name="android:textColorPrimary">@color/ink_100</item>
+        <item name="android:textColorSecondary">@color/ink_400</item>
+        <item name="android:textColorHint">@color/ink_600</item>
+
+        <item name="materialAlertDialogTheme">@style/Theme.OfficineItalia.Dialog</item>
+        <item name="bottomSheetDialogTheme">@style/Theme.OfficineItalia.BottomSheet</item>
+    </style>
+
+    <!--
+      Tema di avvio: il windowBackground mostra il marchio mentre l'app si
+      avvia (cold start). Su Android 12+ il sistema disegna la propria
+      splash screen usando l'icona adattiva (vedi values-v31).
+    -->
+    <style name="Theme.OfficineItalia.Splash" parent="Theme.OfficineItalia">
+        <item name="android:windowBackground">@drawable/sfondo_avvio</item>
+    </style>
+
+    <style name="Theme.OfficineItalia.Dialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorSurface">@color/carbon_750</item>
+        <item name="colorOnSurface">@color/ink_100</item>
+        <item name="android:background">@color/carbon_750</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.OfficineItalia.Button.Text</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.OfficineItalia.Button.TextMuted</item>
+    </style>
+
+    <style name="Theme.OfficineItalia.BottomSheet" parent="ThemeOverlay.MaterialComponents.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.OfficineItalia.BottomSheet</item>
+    </style>
+
+    <style name="Widget.OfficineItalia.BottomSheet" parent="Widget.MaterialComponents.BottomSheet.Modal">
+        <item name="backgroundTint">@color/carbon_800</item>
+    </style>
+
+    <!-- ================================================== Tipografia -->
+    <style name="TextAppearance.OfficineItalia.Display" parent="TextAppearance.MaterialComponents.Headline3">
+        <item name="fontFamily">@font/barlow_condensed_bold</item>
+        <item name="android:fontFamily">@font/barlow_condensed_bold</item>
+        <item name="android:textSize">34sp</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:textColor">@color/ink_100</item>
+    </style>
+
+    <style name="TextAppearance.OfficineItalia.Title" parent="TextAppearance.MaterialComponents.Headline5">
+        <item name="fontFamily">@font/barlow_condensed_semibold</item>
+        <item name="android:fontFamily">@font/barlow_condensed_semibold</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:textColor">@color/ink_100</item>
+    </style>
+
+    <style name="TextAppearance.OfficineItalia.Section" parent="TextAppearance.MaterialComponents.Subtitle1">
+        <item name="fontFamily">@font/barlow_semibold</item>
+        <item name="android:fontFamily">@font/barlow_semibold</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/ink_600</item>
+    </style>
+
+    <style name="TextAppearance.OfficineItalia.Body" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="fontFamily">@font/barlow_regular</item>
+        <item name="android:fontFamily">@font/barlow_regular</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineSpacingMultiplier">1.25</item>
+        <item name="android:textColor">@color/ink_200</item>
+    </style>
+
+    <style name="TextAppearance.OfficineItalia.Muted" parent="TextAppearance.MaterialComponents.Body2">
+        <item name="fontFamily">@font/barlow_regular</item>
+        <item name="android:fontFamily">@font/barlow_regular</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/ink_400</item>
+    </style>
+
+    <style name="TextAppearance.OfficineItalia.Plate" parent="TextAppearance.MaterialComponents.Headline6">
+        <item name="fontFamily">@font/barlow_condensed_bold</item>
+        <item name="android:fontFamily">@font/barlow_condensed_bold</item>
+        <item name="android:textSize">21sp</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textColor">@color/ink_100</item>
+    </style>
+
+    <!-- ===================================================== Bottoni -->
+    <style name="Widget.OfficineItalia.Button" parent="Widget.MaterialComponents.Button">
+        <item name="fontFamily">@font/barlow_semibold</item>
+        <item name="android:fontFamily">@font/barlow_semibold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="backgroundTint">@color/red_500</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="rippleColor">#33FFFFFF</item>
+    </style>
+
+    <style name="Widget.OfficineItalia.Button.Outline" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="fontFamily">@font/barlow_semibold</item>
+        <item name="android:fontFamily">@font/barlow_semibold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="strokeColor">@color/line_strong</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">@color/ink_100</item>
+        <item name="rippleColor">#22FFFFFF</item>
+    </style>
+
+    <style name="Widget.OfficineItalia.Button.Text" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="fontFamily">@font/barlow_semibold</item>
+        <item name="android:fontFamily">@font/barlow_semibold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/red_500</item>
+    </style>
+
+    <style name="Widget.OfficineItalia.Button.TextMuted" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="fontFamily">@font/barlow_medium</item>
+        <item name="android:fontFamily">@font/barlow_medium</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/ink_400</item>
+    </style>
+
+    <!-- ======================================================= Campi -->
+    <style name="Widget.OfficineItalia.TextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/carbon_800</item>
+        <item name="boxStrokeColor">@color/line_strong</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">1.5dp</item>
+        <item name="hintTextColor">@color/ink_400</item>
+        <item name="android:textColorHint">@color/ink_600</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="errorTextColor">@color/red_500</item>
+        <item name="errorIconTint">@color/red_500</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+    </style>
+
+    <style name="Widget.OfficineItalia.TextInputEditText" parent="Widget.MaterialComponents.TextInputEditText.OutlinedBox">
+        <item name="fontFamily">@font/barlow_regular</item>
+        <item name="android:fontFamily">@font/barlow_regular</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/ink_100</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+    </style>
+
+    <!-- ====================================================== Card -->
+    <style name="Widget.OfficineItalia.Card" parent="Widget.MaterialComponents.CardView">
+        <item name="cardBackgroundColor">@color/carbon_800</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="strokeColor">@color/line_soft</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="rippleColor">#1AFFFFFF</item>
+    </style>
+
+    <style name="Widget.OfficineItalia.AutoComplete" parent="Widget.MaterialComponents.AutoCompleteTextView.OutlinedBox">
+        <item name="fontFamily">@font/barlow_regular</item>
+        <item name="android:fontFamily">@font/barlow_regular</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/ink_100</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+    </style>
+</resources>

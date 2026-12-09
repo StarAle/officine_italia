@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Icona della splash screen di sistema (Android 12+).
+  La tela e' 288 dp con il marchio nei 192 dp centrali, come da specifica.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="192dp"
+        android:height="192dp"
+        android:gravity="center"
+        android:drawable="@drawable/logo_avvio" />
+</layer-list>

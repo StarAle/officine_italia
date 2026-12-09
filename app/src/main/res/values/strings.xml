@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OfficineItalia</string>
+    <string name="marchio_tagline">IL LIBRETTO DIGITALE DELLE OFFICINE</string>
+
+    <!-- Generali -->
+    <string name="azione_riprova">Riprova</string>
+    <string name="azione_annulla">Annulla</string>
+    <string name="azione_salva">Salva</string>
+    <string name="azione_conferma">Conferma</string>
+    <string name="azione_elimina">Elimina</string>
+    <string name="azione_chiudi">Chiudi</string>
+    <string name="azione_avanti">Avanti</string>
+    <string name="azione_indietro">Indietro</string>
+    <string name="caricamento">Caricamento…</string>
+    <string name="errore_generico">Qualcosa non ha funzionato. Riprova.</string>
+    <string name="errore_rete">Sembra che manchi la connessione. Controlla la rete e riprova.</string>
+    <string name="offline_banner">Offline — stai vedendo i dati dell’ultima sincronizzazione.</string>
+
+    <!-- Accesso -->
+    <string name="login_brand_tag">IL LIBRETTO DIGITALE</string>
+    <string name="login_titolo">Accedi</string>
+    <string name="login_sottotitolo">Il libretto della tua auto, sempre con te.</string>
+    <string name="login_email">Email</string>
+    <string name="login_password">Password</string>
+    <string name="login_azione">Entra</string>
+    <string name="login_password_dimenticata">Password dimenticata?</string>
+    <string name="login_registrati">Non hai un account? Registrati</string>
+    <string name="login_cred_errate">Email o password non corretti.</string>
+
+    <string name="registrazione_titolo">Crea il tuo account</string>
+    <string name="registrazione_sottotitolo">Bastano pochi dati per iniziare.</string>
+    <string name="registrazione_nome">Nome</string>
+    <string name="registrazione_cognome">Cognome</string>
+    <string name="registrazione_telefono">Telefono</string>
+    <string name="registrazione_telefono_facoltativo">Facoltativo, per essere ricontattato</string>
+    <string name="registrazione_password_regola">Almeno 12 caratteri, con una lettera e una cifra</string>
+    <string name="registrazione_conferma">Conferma password</string>
+    <string name="registrazione_azione">Crea account</string>
+    <string name="registrazione_hai_account">Hai già un account? Accedi</string>
+
+    <string name="login_campi_obbligatori">Inserisci email e password.</string>
+    <string name="errore_obbligatorio">Campo obbligatorio</string>
+    <string name="registrazione_password_diverse">Le password non coincidono</string>
+    <string name="password_dimenticata_titolo">Recupera l’accesso</string>
+    <string name="password_dimenticata_testo">Inserisci l’email del tuo account: ti invieremo un link per reimpostare la password.</string>
+    <string name="password_dimenticata_azione">Invia il link</string>
+    <string name="password_dimenticata_inviata">Se l’indirizzo è registrato riceverai un’email con le istruzioni.</string>
+
+    <!-- Navigazione -->
+    <string name="nav_veicoli">Veicoli</string>
+    <string name="nav_richiami">Richiami</string>
+    <string name="nav_profilo">Profilo</string>
+
+    <!-- Home -->
+    <string name="home_saluto">I tuoi veicoli</string>
+    <string name="home_nessun_veicolo_titolo">Nessun veicolo</string>
+    <string name="home_nessun_veicolo_testo">Aggiungi il tuo primo veicolo con il pulsante qui sotto. Se un’officina registrerà la stessa targa, ritroverai qui anche il suo storico.</string>
+    <string name="home_km">km</string>
+    <string name="home_richiamo_dovuto">Richiamo da effettuare</string>
+
+    <!-- Veicolo -->
+    <string name="veicolo_interventi">Interventi</string>
+    <string name="veicolo_scadenze">Scadenze</string>
+    <string name="veicolo_aggiungi_intervento">Aggiungi</string>
+    <string name="veicolo_nessun_intervento">Nessun intervento registrato.</string>
+    <string name="veicolo_nessuna_scadenza">Nessuna scadenza attiva.</string>
+    <string name="veicolo_fonte_officina">Officina</string>
+    <string name="veicolo_fonte_cliente">Inserito da te</string>
+    <string name="veicolo_fonte_manuale">Inserito manualmente</string>
+
+    <string name="veicolo_km_attuali">KM ATTUALI</string>
+    <string name="veicolo_alimentazione">ALIMENTAZIONE</string>
+    <string name="veicolo_anno">ANNO</string>
+
+    <!-- Intervento -->
+    <string name="intervento_titolo">Nuovo intervento</string>
+    <string name="intervento_data">Data intervento</string>
+    <string name="intervento_operazioni">OPERAZIONI ESEGUITE</string>
+    <string name="intervento_aggiungi_operazione">Aggiungi operazione</string>
+    <string name="intervento_richiamo">PROSSIMO RICHIAMO</string>
+    <string name="intervento_data_richiamo">Data richiamo</string>
+    <string name="intervento_richiamo_facoltativo">Facoltativo: ti avviseremo</string>
+    <string name="intervento_km_richiamo">Km richiamo</string>
+    <string name="intervento_salva">Salva intervento</string>
+    <string name="intervento_tipo">Tipo</string>
+    <string name="intervento_descrizione">Descrizione</string>
+    <string name="intervento_km">Km</string>
+    <string name="intervento_costo">Costo €</string>
+    <string name="intervento_operazione_n">OPERAZIONE %1$d</string>
+
+    <!-- Nuovo veicolo -->
+    <string name="veicolo_nuovo_titolo">Aggiungi un veicolo</string>
+    <string name="veicolo_nuovo_testo">Puoi tenere il libretto anche dei veicoli che nessuna officina ha ancora registrato. Se la targa è già nel sistema, dovrai portarla in officina per collegarla.</string>
+    <string name="veicolo_nuovo_azione">Aggiungi al libretto</string>
+    <string name="veicolo_targa">Targa *</string>
+    <string name="veicolo_marca">Marca</string>
+    <string name="veicolo_modello">Modello</string>
+    <string name="veicolo_colore">Colore</string>
+    <string name="veicolo_vin">Telaio (VIN)</string>
+    <string name="veicolo_alimentazione_hint">Alimentazione</string>
+    <string name="veicolo_targa_obbligatoria">Inserisci la targa</string>
+    <string name="veicolo_aggiungi">Aggiungi veicolo</string>
+
+    <!-- Collegamento officina (D55) -->
+    <string name="collegamento_titolo">Collegati a un’officina</string>
+    <string name="collegamento_testo">Se sei in officina, chiedi all’operatore un codice di collegamento. Serve a portare nell’app lo storico del veicolo che hai davanti.</string>
+    <string name="collegamento_codice">Codice di collegamento</string>
+    <string name="collegamento_email">La tua email</string>
+    <string name="collegamento_verifica">Verifica il codice</string>
+    <string name="collegamento_riepilogo">VEICOLO DA COLLEGARE</string>
+    <string name="collegamento_azione">Collega questo veicolo</string>
+    <string name="profilo_collega">Collegati a un’officina</string>
+    <string name="profilo_non_collegato">Libretto solo su questo telefono</string>
+    <string name="profilo_collegato">Collegato a OfficineItalia</string>
+    <string name="home_aggiungi_veicolo">Aggiungi veicolo</string>
+    <string name="veicolo_locale_badge">solo su questo telefono</string>
+    <string name="veicolo_collegato_badge">collegato</string>
+
+    <string name="collegamento_dettaglio">Questo veicolo e i suoi interventi verranno caricati sul server e resteranno visibili anche all’officina che ti ha dato il codice. Le altre targhe di questo telefono restano qui.</string>
+    <string name="collegamento_dettaglio_nuovo">Il veicolo verrà aggiunto al tuo libretto e resterà visibile anche all’officina che ti ha dato il codice. Le altre targhe di questo telefono restano qui.</string>
+    <string name="collegamento_fatto">Collegamento completato: %1$d interventi caricati.</string>
+    <string name="collegamento_fatto_nuovo">Collegamento completato. Il veicolo è stato aggiunto al tuo libretto.</string>
+    <string name="collegamento_scartati">%1$d non validi sono rimasti sul telefono.</string>
+    <string name="home_solo_locale">Libretto salvato solo su questo telefono. Collega un’officina dal profilo per portarlo anche online.</string>
+
+    <string name="veicolo_targa_gia_presente">Questa targa è già nel tuo libretto</string>
+
+    <string name="profilo_tu">Il tuo libretto</string>
+    <string name="profilo_scollega">Scollega</string>
+    <string name="profilo_elimina_account">Elimina account</string>
+    <string name="profilo_elimina_account_conferma">L’account verrà eliminato dal server: l’officina non vedrà più il tuo profilo e i tuoi veicoli non saranno più sincronizzati. I dati restano su questo telefono come veicoli locali.</string>
+    <string name="profilo_elimina_account_fatto">Account eliminato dal server.</string>
+    <string name="profilo_elimina_account_fallito">Non è stato possibile eliminare l’account.</string>
+    <string name="profilo_scollega_conferma">Il libretto resterà su questo telefono, ma non sarà più sincronizzato. Potrai ricollegarti quando vuoi.</string>
+
+    <string name="veicolo_elimina">Elimina</string>
+    <string name="veicolo_elimina_titolo">Eliminare questo veicolo?</string>
+    <string name="veicolo_elimina_testo">Il veicolo e tutti i suoi interventi verranno rimossi da questo telefono. L’operazione non è reversibile.</string>
+    <string name="veicolo_elimina_collegato">Questo veicolo è collegato a un’officina: ha uno storico che non appartiene solo a te. Non può essere eliminato dall’app.</string>
+
+    <!-- Richiami -->
+    <string name="richiami_titolo">Richiami</string>
+    <string name="richiami_dovuti">Da effettuare</string>
+    <string name="richiami_futuri">In programma</string>
+    <string name="richiami_vuoto">Nessun richiamo. Tutto in ordine.</string>
+    <string name="richiami_ignora">Ignora</string>
+    <string name="richiami_ripristina">Ripristina</string>
+    <string name="richiami_ignorato">Ignorato</string>
+    <string name="richiami_sezione_ignorati">Ignorati</string>
+    <string name="richiami_canale_nome">Richiami</string>
+    <string name="richiami_canale_descrizione">Promemoria di manutenzione dei tuoi veicoli.</string>
+    <plurals name="richiami_riepilogo_titolo">
+        <item quantity="one">%d richiamo da effettuare</item>
+        <item quantity="other">%d richiami da effettuare</item>
+    </plurals>
+    <string name="richiami_riepilogo_testo">Apri l’app per vedere quali veicoli e quando.</string>
+    <string name="richiami_riepilogo_altri">e altri %1$d</string>
+    <string name="richiami_entro_il">entro il %1$s</string>
+    <string name="richiami_a_km">a %1$s km</string>
+    <string name="richiami_permesso_titolo">Attiva le notifiche</string>
+    <string name="richiami_permesso_testo">Senza il permesso l’app non può avvisarti quando un richiamo è dovuto. I richiami restano comunque visibili qui.</string>
+    <string name="richiami_permesso_azione">Attiva</string>
+    <string name="richiami_km_attuali">km attuali: %1$s</string>
+
+    <!-- Profilo -->
+    <string name="profilo_titolo">Profilo</string>
+    <string name="profilo_esci">Esci</string>
+    <string name="profilo_versione">OfficineItalia · versione %1$s</string>
+    <string name="intervento_sottotitolo">Registra un lavoro fatto fuori dalla tua officina</string>
+    <string name="intervento_almeno_una">Serve almeno un’operazione</string>
+    <string name="intervento_descrizione_obbligatoria">Descrivi il lavoro eseguito</string>
+    <string name="intervento_elimina_titolo">Eliminare l’intervento?</string>
+    <string name="intervento_elimina_testo">L’intervento verrà rimosso dal libretto. L’operazione non è reversibile.</string>
+    <string name="scadenza_ok">OK</string>
+    <string name="scadenza_imminente">IN SCADENZA</string>
+    <string name="scadenza_scaduta">SCADUTA</string>
+    <string name="scadenza_completata">COMPLETATA</string>
+    <string name="profilo_dati">DATI E BACKUP</string>
+    <string name="profilo_esporta">Esporta libretto (JSON)</string>
+    <string name="profilo_esporta_nota">Tutti i veicoli e gli interventi in un file</string>
+    <string name="profilo_importa">Importa da file (JSON)</string>
+    <string name="profilo_importa_nota">Ripristina un libretto esportato</string>
+    <string name="profilo_esporta_titolo">Salva il libretto</string>
+    <string name="profilo_esporta_fatto">Libretto esportato.</string>
+    <string name="profilo_esporta_fallito">Non è stato possibile salvare il file.</string>
+    <string name="profilo_importa_titolo">Scegli il file da importare</string>
+    <string name="profilo_importa_rifiutato">File non idoneo. %1$s</string>
+    <plurals name="profilo_importa_veicoli">
+        <item quantity="one">%d veicolo</item>
+        <item quantity="other">%d veicoli</item>
+    </plurals>
+    <plurals name="profilo_importa_interventi">
+        <item quantity="one">%d intervento</item>
+        <item quantity="other">%d interventi</item>
+    </plurals>
+    <plurals name="profilo_importa_duplicati">
+        <item quantity="one">%d duplicato</item>
+        <item quantity="other">%d duplicati</item>
+    </plurals>
+    <plurals name="profilo_importa_scartati">
+        <item quantity="one">%d scartato</item>
+        <item quantity="other">%d scartati</item>
+    </plurals>
+    <plurals name="profilo_importa_collegati">
+        <item quantity="one">%d collegato saltato</item>
+        <item quantity="other">%d collegati saltati</item>
+    </plurals>
+    <string name="profilo_importa_fatto">Importati %1$s e %2$s.</string>
+    <string name="profilo_importa_fatto_parziale">Importati %1$s e %2$s (%3$s).</string>
+    <string name="profilo_importa_nulla">Nessun dato nuovo: il libretto è già aggiornato.</string>
+    <string name="profilo_importa_fallito">Non è stato possibile leggere il file.</string>
+    <string name="profilo_esci_conferma">Dovrai inserire di nuovo email e password per rientrare.</string>
+    <string name="punto_separatore" translatable="false">·</string>
+</resources>

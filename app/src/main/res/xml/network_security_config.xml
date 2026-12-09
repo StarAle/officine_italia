@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Release: solo HTTPS verso officineitalia.net.
+  Debug usa una configurazione separata (src/debug) che consente il traffico
+  in chiaro verso 10.0.2.2 (emulatore) e le reti locali, mai in produzione.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

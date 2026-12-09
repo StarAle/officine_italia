@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+ disegna una splash screen di sistema: la vestiamo con il marchio
+  invece dell'icona applicazione generica, così il passaggio all'overlay
+  disegnato da MainActivity e' invisibile.
+-->
+<resources>
+    <style name="Theme.OfficineItalia.Splash" parent="Theme.OfficineItalia">
+        <item name="android:windowBackground">@color/carbon_900</item>
+        <item name="android:windowSplashScreenBackground">@color/carbon_900</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/icona_avvio</item>
+        <item name="android:windowSplashScreenAnimationDuration">240</item>
+    </style>
+</resources>

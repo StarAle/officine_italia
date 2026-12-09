@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_veicoli"
+        android:icon="@drawable/ic_veicoli"
+        android:title="@string/nav_veicoli" />
+    <item
+        android:id="@+id/nav_richiami"
+        android:icon="@drawable/ic_bell"
+        android:title="@string/nav_richiami" />
+    <item
+        android:id="@+id/nav_profilo"
+        android:icon="@drawable/ic_profilo"
+        android:title="@string/nav_profilo" />
+</menu>

@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/carbon_850"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="40dp"
+        android:paddingBottom="32dp">
+
+        <ImageButton
+            android:id="@+id/btnIndietro"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="-10dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/azione_indietro"
+            android:padding="10dp"
+            android:src="@drawable/ic_back"
+            app:tint="@color/ink_200" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:fontFamily="@font/barlow_condensed_bold"
+            android:text="@string/collegamento_titolo"
+            android:textColor="@color/ink_100"
+            android:textSize="32sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFamily="@font/barlow_regular"
+            android:lineSpacingMultiplier="1.3"
+            android:text="@string/collegamento_testo"
+            android:textColor="@color/ink_400"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/errore"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_badge_red"
+            android:fontFamily="@font/barlow_medium"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
+            android:textColor="@color/red_500"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/conferma"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_badge_ok"
+            android:fontFamily="@font/barlow_medium"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
+            android:textColor="@color/ok_500"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/campoCodice"
+            style="@style/Widget.OfficineItalia.TextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:hint="@string/collegamento_codice">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/codice"
+                style="@style/Widget.OfficineItalia.TextInputEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapCharacters"
+                android:letterSpacing="0.08"
+                android:maxLength="9" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/campoEmail"
+            style="@style/Widget.OfficineItalia.TextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="@string/collegamento_email">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/email"
+                style="@style/Widget.OfficineItalia.TextInputEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textEmailAddress" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnVerifica"
+            style="@style/Widget.OfficineItalia.Button.Outline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="@string/collegamento_verifica" />
+
+        <!-- Riepilogo dopo la verifica -->
+        <LinearLayout
+            android:id="@+id/riepilogo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/barlow_medium"
+                android:letterSpacing="0.12"
+                android:text="@string/collegamento_riepilogo"
+                android:textAllCaps="true"
+                android:textColor="@color/ink_600"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/targaRiepilogo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/barlow_condensed_bold"
+                android:textColor="@color/ink_100"
+                android:textSize="24sp"
+                android:letterSpacing="0.06" />
+
+            <TextView
+                android:id="@+id/clienteRiepilogo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="@font/barlow_regular"
+                android:textColor="@color/ink_400"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/dettaglioRiepilogo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:fontFamily="@font/barlow_regular"
+                android:textColor="@color/ink_400"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCollega"
+            style="@style/Widget.OfficineItalia.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="@string/collegamento_azione"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/progresso"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="14dp"
+            android:indeterminateTint="@color/red_500"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

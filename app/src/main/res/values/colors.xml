@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Palette OfficineItalia per l'app cliente.
+  Stessa identità del sito: carbonio scuro, rosso racing, tipografia Barlow.
+  Il tema è SEMPRE scuro: è una scelta di marca, non una preferenza di sistema.
+-->
+<resources>
+    <!-- Superfici: carbonio, dal più profondo al più rilevato -->
+    <color name="carbon_900">#080A0C</color>
+    <color name="carbon_850">#0C0F12</color>
+    <color name="carbon_800">#121619</color>
+    <color name="carbon_750">#171C20</color>
+    <color name="carbon_700">#1D2328</color>
+    <color name="carbon_600">#262E34</color>
+    <color name="carbon_500">#333D45</color>
+
+    <!-- Testo -->
+    <color name="ink_100">#F5F7F8</color>
+    <color name="ink_200">#DDE3E7</color>
+    <color name="ink_400">#9AA7B1</color>
+    <color name="ink_600">#6B7883</color>
+
+    <!-- Accento: rosso racing -->
+    <color name="red_500">#E10600</color>
+    <color name="red_600">#C00500</color>
+    <color name="red_soft">#2A0B09</color>
+
+    <!-- Stati -->
+    <color name="ok_500">#1FA971</color>
+    <color name="ok_soft">#0C2418</color>
+    <color name="warn_500">#E8A33D</color>
+    <color name="warn_soft">#2A1F0A</color>
+    <color name="info_500">#4B9FD8</color>
+    <color name="info_soft">#0B1D28</color>
+
+    <!-- Linee -->
+    <color name="line_strong">#2C353C</color>
+    <color name="line_soft">#1E252A</color>
+
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+    <color name="scrim">#B3000000</color>
+</resources>

@@ -1,0 +1,556 @@
+package net.officineitalia.app.data
+
+import android.content.Context
+import net.officineitalia.app.data.api.ApiClient
+import net.officineitalia.app.data.api.ApiResult
+import net.officineitalia.app.data.api.chiamataApi
+import net.officineitalia.app.data.api.mapOk
+import net.officineitalia.app.data.local.EsitoCollegamento
+import net.officineitalia.app.data.local.LibrettoLocale
+import net.officineitalia.app.data.local.InterventoServizio
+import net.officineitalia.app.data.local.OperazioneLocale
+import net.officineitalia.app.data.local.SessionStore
+import net.officineitalia.app.data.local.VeicoloLocale
+import net.officineitalia.app.data.local.VerificaCodice
+import net.officineitalia.app.data.model.InterventoLocaleBody
+import net.officineitalia.app.data.model.NuovaOperazioneRequest
+import net.officineitalia.app.data.model.OperazioneLocaleBody
+import net.officineitalia.app.data.model.RichiestaCollegamento
+import net.officineitalia.app.data.model.VeicoloLocaleBody
+import net.officineitalia.app.data.model.NuovoInterventoRequest
+import net.officineitalia.app.domain.RichiamoCalcolato
+import net.officineitalia.app.domain.RichiamoEngine
+import net.officineitalia.app.domain.TargaNormalizer
+import java.time.LocalDate
+
+/**
+ * Unico punto d'accesso ai dati (D55: offline-first).
+ *
+ * Regola: la UI legge e scrive **sempre** dal DB locale. Il server entra in
+ * gioco solo per due cose:
+ *   - il collegamento con un'officina (codice monouso);
+ *   - la sincronizzazione dei veicoli già collegati.
+ *
+ * Un veicolo "locale" non lascia mai il telefono.
+ */
+class LibrettoRepository(context: Context) {
+
+    private val appContext = context.applicationContext
+    private val api = ApiClient.crea(appContext)
+    private val session = SessionStore(appContext)
+    private val locale = LibrettoLocale(appContext)
+
+    /** Esiste un collegamento con il server? Non è un login: è un legame. */
+    val collegato: Boolean get() = session.isLoggedIn
+
+    fun nomeCompleto(): String {
+        val nome = session.nome.orEmpty().trim()
+        val cognome = session.cognome.orEmpty().trim()
+        return listOf(nome, cognome).filter { it.isNotEmpty() }.joinToString(" ")
+    }
+
+    fun emailCollegata(): String? = session.email
+
+    // ------------------------------------------------------ libretto locale
+
+    fun veicoli(): List<VeicoloLocale> = locale.veicoli()
+
+    fun veicolo(id: Long): VeicoloLocale? = locale.veicolo(id)
+
+    fun interventi(veicoloId: Long) = locale.interventi(veicoloId)
+
+    /**
+     * Aggiunge un veicolo al libretto locale. **Non contatta il server.**
+     * Restituisce null se la targa è già presente sul telefono.
+     */
+    fun aggiungiVeicolo(
+        targa: String,
+        marca: String?,
+        modello: String?,
+        anno: Int?,
+        vin: String?,
+        colore: String?,
+        alimentazione: String?
+    ): Long? {
+        val norm = TargaNormalizer.normalizza(targa)
+        if (norm.isEmpty()) return null
+        if (locale.veicoloPerTarga(norm) != null) return null
+
+        return locale.salvaVeicolo(
+            targa = TargaNormalizer.formatta(targa),
+            targaNorm = norm,
+            marca = marca?.trim()?.ifBlank { null },
+            modello = modello?.trim()?.ifBlank { null },
+            anno = anno,
+            vin = vin?.trim()?.ifBlank { null }?.uppercase(),
+            colore = colore?.trim()?.ifBlank { null },
+            alimentazione = alimentazione?.trim()?.ifBlank { null }
+        )
+    }
+
+    /**
+     * Elimina un veicolo **solo se è locale** (D56).
+     *
+     * Un veicolo collegato ha uno storico che appartiene anche all'officina:
+     * cancellarlo dal telefono non deve farlo sparire dal server, e lasciarlo
+     * sparire solo qui creerebbe due verità divergenti. Il controllo è qui,
+     * non solo nel pulsante.
+     *
+     * @return true se eliminato, false se il veicolo è collegato o assente
+     */
+    fun eliminaVeicolo(veicoloId: Long): Boolean {
+        val veicolo = locale.veicolo(veicoloId) ?: return false
+        if (veicolo.collegato) return false
+
+        locale.eliminaVeicolo(veicoloId)
+        return true
+    }
+
+    fun salvaIntervento(
+        veicoloId: Long,
+        dataIntervento: String,
+        dataRichiamo: String?,
+        kmRichiamo: Int?,
+        operazioni: List<OperazioneLocale>
+    ): Long = locale.salvaIntervento(
+        veicoloId = veicoloId,
+        dataIntervento = dataIntervento,
+        dataRichiamo = dataRichiamo,
+        kmRichiamo = kmRichiamo,
+        operazioni = operazioni
+    )
+
+    fun eliminaIntervento(id: Long) = locale.eliminaIntervento(id)
+
+    // -------------------------------------------------------------- richiami
+
+    /** Richiami calcolati dai dati locali (D16). */
+    fun richiami(oggi: LocalDate = LocalDate.now()): List<RichiamoCalcolato> {
+        val veicoli = locale.veicoli()
+        val interventi = veicoli.associate { veicolo -> veicolo.id to locale.interventi(veicolo.id) }
+        val ignorati = locale.preferenzeConPrefisso(PREFISSO_RICHIAMO_IGNORATO)
+            .map { it.removePrefix(PREFISSO_RICHIAMO_IGNORATO) }
+            .toSet()
+
+        return RichiamoEngine.calcola(veicoli, interventi, ignorati, oggi)
+    }
+
+    fun ignoraRichiamo(chiave: String) =
+        locale.impostaPreferenza(PREFISSO_RICHIAMO_IGNORATO + chiave, "1")
+
+    fun ripristinaRichiamo(chiave: String) =
+        locale.impostaPreferenza(PREFISSO_RICHIAMO_IGNORATO + chiave, null)
+
+    // ----------------------------------------------------- export/import JSON
+
+    /**
+     * Tutti i veicoli con i loro interventi, in JSON (D58).
+     * Non contatta il server: è un backup del telefono.
+     */
+    fun esportaJson(versioneApp: String): String {
+        val veicoli = locale.veicoli().map { veicolo ->
+            net.officineitalia.app.data.backup.LibrettoJson.VeicoloDaEsportare(
+                targa = veicolo.targa,
+                marca = veicolo.marca,
+                modello = veicolo.modello,
+                anno = veicolo.anno,
+                vin = veicolo.vin,
+                colore = veicolo.colore,
+                alimentazione = veicolo.alimentazione,
+                kmAttuale = veicolo.kmAttuale,
+                interventi = locale.interventi(veicolo.id).map { intervento ->
+                    net.officineitalia.app.data.backup.LibrettoJson.InterventoDaEsportare(
+                        clientUuid = intervento.clientUuid,
+                        dataIntervento = intervento.dataIntervento,
+                        dataRichiamo = intervento.dataRichiamo,
+                        kmRichiamo = intervento.kmRichiamo,
+                        operazioni = intervento.operazioni.map { op ->
+                            net.officineitalia.app.data.backup.LibrettoJson.OperazioneDaEsportare(
+                                tipo = op.tipo,
+                                descrizione = op.descrizione,
+                                km = op.km,
+                                costo = op.costo
+                            )
+                        }
+                    )
+                }
+            )
+        }
+
+        return net.officineitalia.app.data.backup.LibrettoJson.serializza(
+            veicoli = veicoli,
+            esportatoIl = java.time.OffsetDateTime.now()
+                .format(java.time.format.DateTimeFormatter.ISO_OFFSET_DATE_TIME),
+            versioneApp = versioneApp
+        )
+    }
+
+    /** Esito dell'importazione, da mostrare all'utente. */
+    data class EsitoImport(
+        val veicoliCreati: Int,
+        val veicoliAggiornati: Int,
+        val veicoliCollegatiSaltati: Int,
+        val interventiImportati: Int,
+        val interventiDuplicati: Int,
+        val interventiScartati: Int
+    ) {
+        val vuoto: Boolean
+            get() = interventiImportati == 0 && interventiDuplicati == 0
+    }
+
+    sealed class Importazione {
+        data class Fatto(val esito: EsitoImport) : Importazione()
+        data class Rifiutata(val motivo: String) : Importazione()
+    }
+
+    /**
+     * Importa un libretto esportato (D58).
+     *
+     * Regole:
+     *  - deduplica per `client_uuid`: reimportare lo stesso file non duplica;
+     *  - le targhe **collegate** a un'officina non si toccano (D54): lo storico
+     *    è anche del server, un import locale creerebbe due verità;
+     *  - i dati del veicolo (marca, modello…) completano i vuoti, non li
+     *    sovrascrivono.
+     */
+    fun importaJson(testo: String): Importazione {
+        val analisi = net.officineitalia.app.data.backup.LibrettoJson.analizza(testo)
+        val documento = when (analisi) {
+            is net.officineitalia.app.data.backup.LibrettoJson.Analisi.NonValido ->
+                return Importazione.Rifiutata(analisi.motivo)
+            is net.officineitalia.app.data.backup.LibrettoJson.Analisi.Valido -> analisi.documento
+        }
+
+        var creati = 0
+        var aggiornati = 0
+        var collegatiSaltati = 0
+        var importati = 0
+        var duplicati = 0
+
+        documento.veicoli.forEach { daImportare ->
+            val norm = TargaNormalizer.normalizza(daImportare.targa)
+            if (norm.isEmpty()) return@forEach
+
+            val esistente = locale.veicoloPerTarga(norm)
+            if (esistente != null && esistente.collegato) {
+                collegatiSaltati++
+                return@forEach
+            }
+
+            val veicoloId = if (esistente == null) {
+                val nuovo = locale.salvaVeicolo(
+                    targa = TargaNormalizer.formatta(daImportare.targa),
+                    targaNorm = norm,
+                    marca = daImportare.marca,
+                    modello = daImportare.modello,
+                    anno = daImportare.anno,
+                    vin = daImportare.vin,
+                    colore = daImportare.colore,
+                    alimentazione = daImportare.alimentazione
+                )
+                if (nuovo <= 0L) return@forEach
+                creati++
+                nuovo
+            } else {
+                locale.completaDatiVeicolo(
+                    esistente.id,
+                    daImportare.marca,
+                    daImportare.modello,
+                    daImportare.anno,
+                    daImportare.vin,
+                    daImportare.colore,
+                    daImportare.alimentazione
+                )
+                aggiornati++
+                esistente.id
+            }
+
+            locale.aggiornaKmAttuale(veicoloId, daImportare.kmAttuale)
+
+            daImportare.interventi.forEach { intervento ->
+                // `client_uuid` assente: se ne genera uno stabile dal contenuto,
+                // così anche un secondo import dello stesso file non duplica.
+                val uuid = intervento.clientUuid.ifBlank {
+                    val impronta = "$norm|${intervento.dataIntervento}|" +
+                        intervento.operazioni.joinToString("|") {
+                            "${it.tipo}:${it.descrizione}:${it.km}:${it.costo}"
+                        }
+                    java.util.UUID.nameUUIDFromBytes(impronta.toByteArray(Charsets.UTF_8)).toString()
+                }
+
+                if (locale.esisteClientUuid(uuid)) {
+                    duplicati++
+                    return@forEach
+                }
+
+                locale.salvaIntervento(
+                    veicoloId = veicoloId,
+                    dataIntervento = intervento.dataIntervento,
+                    dataRichiamo = intervento.dataRichiamo,
+                    kmRichiamo = intervento.kmRichiamo,
+                    operazioni = intervento.operazioni.map { op ->
+                        OperazioneLocale(
+                            tipo = op.tipo,
+                            descrizione = op.descrizione,
+                            km = op.km,
+                            costo = op.costo
+                        )
+                    },
+                    clientUuid = uuid
+                )
+                importati++
+            }
+        }
+
+        return Importazione.Fatto(
+            EsitoImport(
+                veicoliCreati = creati,
+                veicoliAggiornati = aggiornati,
+                veicoliCollegatiSaltati = collegatiSaltati,
+                interventiImportati = importati,
+                interventiDuplicati = duplicati,
+                interventiScartati = documento.interventiScartati
+            )
+        )
+    }
+
+    // --------------------------------------------------------- collegamento
+
+    /** Convalida il codice senza consumarlo: mostra la targa all'utente. */
+    suspend fun verificaCodice(codice: String, email: String): ApiResult<VerificaCodice> =
+        chiamataApi { api.verificaCollegamento(mapOf("codice" to codice, "email" to email)) }
+            .mapOk {
+                VerificaCodice(
+                    targa = it.targa,
+                    nome = it.nome,
+                    cognome = it.cognome
+                )
+            }
+
+    /**
+     * Collega il libretto locale all'officina.
+     *
+     * Invia il codice, l'email e i dati della **sola targa indicata
+     * dall'operatore**. Le altre targhe del telefono restano locali.
+     */
+    suspend fun collega(codice: String, email: String, targa: String): ApiResult<EsitoCollegamento> {
+        val norm = TargaNormalizer.normalizza(targa)
+
+        // Il veicolo può NON essere nel telefono: è il caso normale di chi
+        // installa l'app in officina e non ha ancora caricato targhe. Il codice
+        // dell'operatore basta; il server crea il veicolo e l'app se lo salva.
+        val veicoloLocale = locale.veicoloPerTarga(norm)
+        val interventiLocali = veicoloLocale?.let { locale.interventi(it.id) } ?: emptyList()
+
+        val corpo = RichiestaCollegamento(
+            codice = codice.trim(),
+            email = email.trim(),
+            veicolo = VeicoloLocaleBody(
+                marca = veicoloLocale?.marca,
+                modello = veicoloLocale?.modello,
+                anno = veicoloLocale?.anno,
+                vin = veicoloLocale?.vin,
+                colore = veicoloLocale?.colore,
+                alimentazione = veicoloLocale?.alimentazione
+            ),
+            interventi = interventiLocali.map { intervento ->
+                InterventoLocaleBody(
+                    dataIntervento = intervento.dataIntervento,
+                    dataRichiamo = intervento.dataRichiamo,
+                    kmRichiamo = intervento.kmRichiamo,
+                    clientUuid = intervento.clientUuid,
+                    operazioni = intervento.operazioni.map { op ->
+                        OperazioneLocaleBody(
+                            tipo = op.tipo,
+                            descrizione = op.descrizione,
+                            km = op.km,
+                            costo = op.costo
+                        )
+                    }
+                )
+            }
+        )
+
+        val esito = chiamataApi { api.collega(corpo) }
+        if (esito !is ApiResult.Ok) {
+            return when (esito) {
+                is ApiResult.Errore -> esito
+                ApiResult.Rete -> ApiResult.Rete
+                else -> ApiResult.NonAutenticato
+            }
+        }
+
+        val risposta = esito.value
+        session.token = risposta.token
+        session.customerId = risposta.customer.id
+        session.nome = risposta.customer.nome
+        session.cognome = risposta.customer.cognome
+        session.email = risposta.customer.email
+
+        val veicoloCreato = veicoloLocale == null
+        val veicoloId = veicoloLocale?.id ?: locale.salvaVeicolo(
+            targa = TargaNormalizer.formatta(targa),
+            targaNorm = norm,
+            marca = null,
+            modello = null,
+            anno = null,
+            vin = null,
+            colore = null,
+            alimentazione = null
+        )
+
+        locale.segnaCollegato(veicoloId, risposta.veicoloId)
+        // Quelli appena importati sono già sul server: niente doppio invio.
+        interventiLocali.forEach { locale.segnaSincronizzato(it.id, null) }
+
+        return ApiResult.Ok(
+            EsitoCollegamento(
+                veicoloLocaleId = veicoloId,
+                veicoloIdServer = risposta.veicoloId,
+                interventiImportati = risposta.interventiImportati,
+                interventiScartati = risposta.interventiScartati,
+                veicoloCreato = veicoloCreato
+            )
+        )
+    }
+
+    /** Veicolo già presente in questo telefono, se c'è. */
+    fun veicoloLocale(targa: String): VeicoloLocale? =
+        locale.veicoloPerTarga(TargaNormalizer.normalizza(targa))
+
+    /** Rimuove il legame col server. I dati locali restano. */
+    fun scollega() = session.clear()
+
+    /**
+     * Cancella l'account sul server (GDPR). Gli account collegati non hanno
+     * password: il server richiede la conferma esplicita «ELIMINA». I veicoli
+     * restano sul telefono come locali.
+     */
+    suspend fun eliminaAccount(): ApiResult<Unit> {
+        val esito = chiamataApi { api.eliminaAccount(mapOf("conferma" to "ELIMINA")) }
+        if (esito is ApiResult.Ok) {
+            locale.scollegaTutti()
+            session.clear()
+        }
+
+        return esito
+    }
+
+    // ------------------------------------------------------ sincronizzazione
+
+    /**
+     * Invia al server gli interventi non sincronizzati dei veicoli collegati.
+     * Idempotente: `client_uuid` impedisce i doppioni anche dopo un retry.
+     *
+     * @return numero di interventi inviati
+     */
+    suspend fun sincronizza(): Int {
+        if (!session.isLoggedIn) return 0
+
+        var inviati = 0
+        for (intervento in locale.interventiDaSincronizzare()) {
+            val veicolo = locale.veicolo(intervento.veicoloId) ?: continue
+            val serverId = veicolo.serverId ?: continue
+
+            val esito = chiamataApi {
+                api.creaIntervento(
+                    serverId,
+                    NuovoInterventoRequest(
+                        dataIntervento = intervento.dataIntervento,
+                        dataRichiamo = intervento.dataRichiamo,
+                        kmRichiamo = intervento.kmRichiamo,
+                        clientUuid = intervento.clientUuid,
+                        operazioni = intervento.operazioni.map { op ->
+                            NuovaOperazioneRequest(
+                                tipo = op.tipo,
+                                descrizione = op.descrizione,
+                                km = op.km,
+                                costo = op.costo
+                            )
+                        }
+                    )
+                )
+            }
+            when (esito) {
+                is ApiResult.Ok -> {
+                    locale.segnaSincronizzato(intervento.id, esito.value.id)
+                    inviati++
+                }
+                is ApiResult.NonAutenticato -> return inviati
+                else -> Unit // riproveremo al prossimo giro
+            }
+        }
+
+        // Dopo l'invio si scarica il libretto aggiornato: è ciò che porta nel
+        // telefono gli interventi dell'officina e quindi i loro richiami.
+        aggiornaLibretti()
+
+        return inviati
+    }
+
+    /**
+     * Scarica dal server il libretto dei veicoli collegati e allinea il DB
+     * locale. Gli interventi in coda restano finché non vengono inviati.
+     */
+    private suspend fun aggiornaLibretti() {
+        if (!session.isLoggedIn) {
+            return
+        }
+
+        for (veicolo in locale.veicoli()) {
+            if (!veicolo.collegato) {
+                continue
+            }
+            val serverId = veicolo.serverId ?: continue
+
+            val esito = chiamataApi { api.libretto(serverId) }
+            when (esito) {
+                is ApiResult.Ok -> {
+                    val libretto = esito.value
+                    val interventi = libretto.interventi.mapNotNull { intervento ->
+                        val data = intervento.dataIntervento?.takeIf { it.isNotBlank() }
+                            ?: return@mapNotNull null
+                        InterventoServizio(
+                            serverId = intervento.id,
+                            dataIntervento = data,
+                            dataRichiamo = intervento.dataRichiamo,
+                            kmRichiamo = intervento.kmRichiamo,
+                            clientUuid = intervento.clientUuid,
+                            operazioni = intervento.operazioniSicure.mapNotNull { op ->
+                                val descrizione = (op.descrizione ?: "").trim()
+                                if (descrizione.isEmpty()) {
+                                    null
+                                } else {
+                                    OperazioneLocale(
+                                        tipo = op.tipo ?: "altro",
+                                        descrizione = descrizione,
+                                        km = op.km,
+                                        costo = op.costo
+                                    )
+                                }
+                            }
+                        )
+                    }
+
+                    locale.sincronizzaVeicolo(
+                        veicoloId = veicolo.id,
+                        marca = libretto.veicolo.marca,
+                        modello = libretto.veicolo.modello,
+                        anno = libretto.veicolo.anno,
+                        vin = libretto.veicolo.vin,
+                        colore = libretto.veicolo.colore,
+                        alimentazione = libretto.veicolo.alimentazione,
+                        kmAttuale = libretto.veicolo.kmAttuale,
+                        interventi = interventi
+                    )
+                }
+                is ApiResult.NonAutenticato -> return
+                else -> Unit // rete: si riproverà al prossimo giro
+            }
+        }
+    }
+
+    companion object {
+        const val PREFISSO_RICHIAMO_IGNORATO = "richiamo_ignorato:"
+    }
+}

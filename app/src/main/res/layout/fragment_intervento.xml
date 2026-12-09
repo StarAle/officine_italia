@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/carbon_850"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="32dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnChiudi"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/azione_chiudi"
+                android:padding="10dp"
+                android:src="@drawable/ic_back"
+                app:tint="@color/ink_200" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/barlow_condensed_bold"
+            android:text="@string/intervento_titolo"
+            android:textColor="@color/ink_100"
+            android:textSize="32sp" />
+
+        <TextView
+            android:id="@+id/sottotitolo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="@font/barlow_regular"
+            android:textColor="@color/ink_400"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/errore"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_badge_red"
+            android:fontFamily="@font/barlow_medium"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
+            android:textColor="@color/red_500"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <!-- Data -->
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.OfficineItalia.TextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:hint="@string/intervento_data">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/data"
+                style="@style/Widget.OfficineItalia.TextInputEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:focusable="false"
+                android:clickable="true"
+                android:inputType="none" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Operazioni -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="26dp"
+            android:layout_marginBottom="10dp"
+            android:fontFamily="@font/barlow_medium"
+            android:letterSpacing="0.12"
+            android:text="@string/intervento_operazioni"
+            android:textColor="@color/ink_600"
+            android:textSize="11sp" />
+
+        <LinearLayout
+            android:id="@+id/operazioni"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAggiungiOperazione"
+            style="@style/Widget.OfficineItalia.Button.Outline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/intervento_aggiungi_operazione"
+            app:icon="@drawable/ic_add"
+            app:iconTint="@color/ink_200"
+            app:iconGravity="textStart" />
+
+        <!-- Richiamo -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="26dp"
+            android:layout_marginBottom="10dp"
+            android:fontFamily="@font/barlow_medium"
+            android:letterSpacing="0.12"
+            android:text="@string/intervento_richiamo"
+            android:textColor="@color/ink_600"
+            android:textSize="11sp" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.OfficineItalia.TextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/intervento_data_richiamo"
+            app:helperText="@string/intervento_richiamo_facoltativo">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/dataRichiamo"
+                style="@style/Widget.OfficineItalia.TextInputEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:focusable="false"
+                android:clickable="true"
+                android:inputType="none" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.OfficineItalia.TextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="@string/intervento_km_richiamo">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/kmRichiamo"
+                style="@style/Widget.OfficineItalia.TextInputEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSalva"
+            style="@style/Widget.OfficineItalia.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/intervento_salva" />
+
+        <ProgressBar
+            android:id="@+id/progresso"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="14dp"
+            android:indeterminateTint="@color/red_500"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

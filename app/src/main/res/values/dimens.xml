@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Dimensioni della splash screen. Su Android 11 il marchio viene disegnato
+      dallo windowBackground (128 dp); da Android 12 in poi la splash di sistema
+      usa l'icona a 192 dp, quindi anche l'overlay deve combaciare (values-v31).
+    -->
+    <dimen name="avvio_marchio">128dp</dimen>
+    <dimen name="avvio_testi_offset">116dp</dimen>
+</resources>

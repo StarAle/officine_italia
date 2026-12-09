@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Marchio ufficiale, ritagliato nella zona sicura dell'icona adattiva
+  (108 dp di tela, 66 dp garantiti al centro).
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="66dp"
+        android:height="66dp"
+        android:gravity="center"
+        android:drawable="@drawable/logo_officineitalia" />
+</layer-list>

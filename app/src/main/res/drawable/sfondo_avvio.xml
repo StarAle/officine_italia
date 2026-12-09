@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sfondo della finestra di avvio (cold start).
+  Evita il lampo bianco e mostra subito il marchio: la stessa immagine che
+  l'overlay di avvio disegna al primo frame, così il passaggio e' invisibile.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/carbon_900" />
+    <item
+        android:width="128dp"
+        android:height="128dp"
+        android:gravity="center"
+        android:drawable="@drawable/logo_officineitalia" />
+</layer-list>
