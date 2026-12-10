@@ -21,7 +21,8 @@ import net.officineitalia.app.util.parseData
  * con la sincronizzazione e saranno etichettati di conseguenza (M6).
  */
 class InterventoAdapter(
-    private val onLongClick: (InterventoLocale) -> Unit = {}
+    private val onModifica: (InterventoLocale) -> Unit = {},
+    private val onElimina: (InterventoLocale) -> Unit = {}
 ) : ListAdapter<InterventoLocale, InterventoAdapter.Holder>(Diff) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
@@ -32,17 +33,27 @@ class InterventoAdapter(
     }
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
-        holder.bind(getItem(position), onLongClick)
+        holder.bind(getItem(position), onModifica, onElimina)
     }
 
     class Holder(private val binding: RigaInterventoBinding) : RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(intervento: InterventoLocale, onLongClick: (InterventoLocale) -> Unit) {
+        fun bind(
+            intervento: InterventoLocale,
+            onModifica: (InterventoLocale) -> Unit,
+            onElimina: (InterventoLocale) -> Unit
+        ) {
             val data = parseData(intervento.dataIntervento)
             binding.giorno.text = giornoBreve(intervento.dataIntervento) ?: "—"
             binding.anno.text = data?.year?.toString().orEmpty()
 
-            binding.origine.setText(R.string.veicolo_fonte_cliente)
+            binding.origine.setText(
+                when (intervento.fonte) {
+                    "officina" -> R.string.veicolo_fonte_officina
+                    "cliente" -> R.string.veicolo_fonte_cliente
+                    else -> R.string.veicolo_fonte_manuale
+                }
+            )
 
             val totale = intervento.operazioni.mapNotNull { it.costo }.sum()
             val costo = formattaEuro(totale.takeIf { it > 0 })
@@ -67,10 +78,10 @@ class InterventoAdapter(
             binding.richiamo.text = testoRichiamo.orEmpty()
             binding.richiamo.visibility = if (testoRichiamo != null) View.VISIBLE else View.GONE
 
-            binding.root.setOnLongClickListener {
-                onLongClick(intervento)
-                true
-            }
+            val modificabile = intervento.fonte == "cliente"
+            binding.azioni.visibility = if (modificabile) View.VISIBLE else View.GONE
+            binding.azioneModifica.setOnClickListener { onModifica(intervento) }
+            binding.azioneElimina.setOnClickListener { onElimina(intervento) }
         }
     }
 

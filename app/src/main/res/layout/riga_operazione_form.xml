@@ -47,6 +47,7 @@
         </LinearLayout>
 
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tipoLayout"
             style="@style/Widget.OfficineItalia.TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -58,7 +59,9 @@
                 style="@style/Widget.OfficineItalia.AutoComplete"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="text" />
+                android:clickable="true"
+                android:cursorVisible="false"
+                android:inputType="none" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -66,7 +69,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:hint="@string/intervento_descrizione">
+            android:hint="@string/intervento_descrizione"
+            app:helperText="@string/intervento_descrizione_nota">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/descrizione"
@@ -76,43 +80,19 @@
                 android:inputType="textCapSentences" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <LinearLayout
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.OfficineItalia.TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:orientation="horizontal">
+            android:hint="@string/intervento_costo">
 
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.OfficineItalia.TextInputLayout"
-                android:layout_width="0dp"
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/costo"
+                style="@style/Widget.OfficineItalia.TextInputEditText"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:hint="@string/intervento_km">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/km"
-                    style="@style/Widget.OfficineItalia.TextInputEditText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="number" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.OfficineItalia.TextInputLayout"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="6dp"
-                android:hint="@string/intervento_costo">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/costo"
-                    style="@style/Widget.OfficineItalia.TextInputEditText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="numberDecimal" />
-            </com.google.android.material.textfield.TextInputLayout>
-        </LinearLayout>
+                android:inputType="numberDecimal" />
+        </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

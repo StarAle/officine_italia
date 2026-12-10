@@ -10,10 +10,12 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.tabs.TabLayout
 import net.officineitalia.app.OfficineApp
 import net.officineitalia.app.R
+import net.officineitalia.app.data.api.ApiResult
 import net.officineitalia.app.databinding.FragmentVeicoloBinding
 import net.officineitalia.app.ui.MainActivity
 import net.officineitalia.app.ui.common.vestiDaOfficineItalia
 import net.officineitalia.app.ui.intervento.InterventoFragment
+import net.officineitalia.app.ui.scadenza.NuovaScadenzaFragment
 import net.officineitalia.app.util.formattaKm
 import net.officineitalia.app.util.formattaTarga
 import kotlinx.coroutines.launch
@@ -31,11 +33,14 @@ class VeicoloFragment : Fragment() {
     private val repository get() = (requireActivity().application as OfficineApp).repository
 
     private var veicoloId: Long = 0
+    private var tabSelezionato: Int = 0
     private lateinit var interventiAdapter: InterventoAdapter
+    private lateinit var scadenzeAdapter: ScadenzaAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         veicoloId = requireArguments().getLong(ARG_ID)
+        tabSelezionato = savedInstanceState?.getInt(ARG_TAB) ?: 0
     }
 
     override fun onCreateView(
@@ -48,12 +53,28 @@ class VeicoloFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        interventiAdapter = InterventoAdapter { intervento ->
-            confermaEliminazione(intervento.id)
-        }
+        interventiAdapter = InterventoAdapter(
+            onModifica = { intervento ->
+                (activity as? MainActivity)?.mostraSchermoPieno(
+                    InterventoFragment.modifica(veicoloId, intervento.id)
+                )
+            },
+            onElimina = { intervento -> confermaEliminazione(intervento.id) }
+        )
 
         binding.listaInterventi.layoutManager = LinearLayoutManager(requireContext())
         binding.listaInterventi.adapter = interventiAdapter
+
+        scadenzeAdapter = ScadenzaAdapter(
+            onModifica = { scadenza ->
+                (activity as? MainActivity)?.mostraSchermoPieno(
+                    NuovaScadenzaFragment.modifica(veicoloId, scadenza.id)
+                )
+            },
+            onElimina = { scadenza -> confermaEliminazioneScadenza(scadenza.id) }
+        )
+        binding.listaScadenze.layoutManager = LinearLayoutManager(requireContext())
+        binding.listaScadenze.adapter = scadenzeAdapter
 
         binding.btnIndietro.setOnClickListener {
             requireActivity().supportFragmentManager.popBackStack()
@@ -63,17 +84,32 @@ class VeicoloFragment : Fragment() {
         binding.tabs.addTab(binding.tabs.newTab().setText(R.string.veicolo_scadenze))
         binding.tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
+                tabSelezionato = tab.position
                 val interventi = tab.position == 0
                 binding.contenitoreInterventi.visibility = if (interventi) View.VISIBLE else View.GONE
                 binding.contenitoreScadenze.visibility = if (interventi) View.GONE else View.VISIBLE
+                binding.fabAggiungi.setText(
+                    if (interventi) R.string.veicolo_aggiungi_intervento
+                    else R.string.veicolo_aggiungi_scadenza
+                )
             }
 
             override fun onTabUnselected(tab: TabLayout.Tab) = Unit
             override fun onTabReselected(tab: TabLayout.Tab) = Unit
         })
 
+        // Tornando dal form la view può essere ricreata: ripristina la scheda.
+        if (tabSelezionato == 1) {
+            binding.tabs.getTabAt(1)?.select()
+        }
+
         binding.fabAggiungi.setOnClickListener {
-            (activity as? MainActivity)?.mostraSchermoPieno(InterventoFragment.nuovo(veicoloId))
+            val schermata = if (binding.tabs.selectedTabPosition == 1) {
+                NuovaScadenzaFragment.nuovo(veicoloId)
+            } else {
+                InterventoFragment.nuovo(veicoloId)
+            }
+            (activity as? MainActivity)?.mostraSchermoPieno(schermata)
         }
 
         binding.swipe.vestiDaOfficineItalia()
@@ -83,10 +119,8 @@ class VeicoloFragment : Fragment() {
             binding.swipe.isRefreshing = false
         }
 
-        // Le scadenze arriveranno dal server in M6: qui il locale non ne ha.
         binding.btnEliminaVeicolo.setOnClickListener { confermaEliminazioneVeicolo() }
 
-        binding.scadenzeVuote.visibility = View.VISIBLE
         carica()
     }
 
@@ -123,6 +157,23 @@ class VeicoloFragment : Fragment() {
         interventiAdapter.submitList(interventi)
         binding.interventiVuoti.visibility =
             if (interventi.isEmpty()) View.VISIBLE else View.GONE
+
+        val scadenze = repository.scadenze(veicoloId)
+        scadenzeAdapter.submitList(scadenze)
+        binding.scadenzeVuote.visibility =
+            if (scadenze.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    private fun confermaEliminazioneScadenza(id: Long) {
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.scadenza_elimina_titolo)
+            .setMessage(R.string.scadenza_elimina_testo)
+            .setNegativeButton(R.string.azione_annulla, null)
+            .setPositiveButton(R.string.azione_elimina) { _, _ ->
+                repository.eliminaScadenza(id)
+                carica()
+            }
+            .show()
     }
 
     /** Solo per i veicoli collegati: i locali non hanno nulla da inviare. */
@@ -165,10 +216,28 @@ class VeicoloFragment : Fragment() {
             .setMessage(R.string.intervento_elimina_testo)
             .setNegativeButton(R.string.azione_annulla, null)
             .setPositiveButton(R.string.azione_elimina) { _, _ ->
-                repository.eliminaIntervento(id)
-                carica()
+                lifecycleScope.launch {
+                    when (val esito = repository.eliminaIntervento(id)) {
+                        is ApiResult.Ok -> carica()
+                        is ApiResult.Errore -> avviso(esito.message)
+                        ApiResult.Rete -> avviso(getString(R.string.intervento_elimina_offline))
+                        ApiResult.NonAutenticato -> avviso(getString(R.string.intervento_elimina_offline))
+                    }
+                }
             }
             .show()
+    }
+
+    private fun avviso(testo: String) {
+        com.google.android.material.snackbar.Snackbar
+            .make(binding.root, testo,
+                com.google.android.material.snackbar.BaseTransientBottomBar.LENGTH_LONG)
+            .show()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(ARG_TAB, tabSelezionato)
     }
 
     override fun onDestroyView() {
@@ -178,6 +247,7 @@ class VeicoloFragment : Fragment() {
 
     companion object {
         private const val ARG_ID = "veicolo_id"
+        private const val ARG_TAB = "tab_selezionato"
 
         fun nuovo(veicoloId: Long): VeicoloFragment = VeicoloFragment().apply {
             arguments = Bundle().apply { putLong(ARG_ID, veicoloId) }

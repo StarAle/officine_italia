@@ -247,6 +247,13 @@
                         android:paddingHorizontal="20dp"
                         android:paddingTop="16dp">
 
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/listaScadenze"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:nestedScrollingEnabled="false"
+                            tools:listitem="@layout/riga_scadenza" />
+
                         <TextView
                             android:id="@+id/scadenzeVuote"
                             android:layout_width="match_parent"

@@ -161,6 +161,7 @@ class LibrettoLocale(context: Context) {
         try {
             val valori = ContentValues().apply {
                 put("veicolo_id", veicoloId)
+                put("fonte", "cliente")
                 put("data_intervento", dataIntervento)
                 put("data_richiamo", dataRichiamo)
                 put("km_richiamo", kmRichiamo)
@@ -197,9 +198,137 @@ class LibrettoLocale(context: Context) {
         }
     }
 
-    fun eliminaIntervento(id: Long) {
-        db.writableDatabase.delete("interventi", "id = ?", arrayOf(id.toString()))
+    /**
+     * Aggiorna un intervento dell'utente e sostituisce le operazioni.
+     * I record dell'officina non sono modificabili (D29).
+     */
+    fun aggiornaIntervento(
+        interventoId: Long,
+        dataIntervento: String,
+        dataRichiamo: String?,
+        kmRichiamo: Int?,
+        operazioni: List<OperazioneLocale>
+    ): Boolean {
+        val database = db.writableDatabase
+        database.beginTransaction()
+        try {
+            val valori = ContentValues().apply {
+                put("data_intervento", dataIntervento)
+                put("data_richiamo", dataRichiamo)
+                put("km_richiamo", kmRichiamo)
+            }
+            val aggiornate = database.update(
+                "interventi",
+                valori,
+                "id = ? AND fonte = 'cliente'",
+                arrayOf(interventoId.toString())
+            )
+            if (aggiornate == 0) {
+                return false
+            }
+
+            database.delete("operazioni", "intervento_id = ?", arrayOf(interventoId.toString()))
+            operazioni.forEachIndexed { indice, op ->
+                val opValori = ContentValues().apply {
+                    put("intervento_id", interventoId)
+                    put("tipo", op.tipo)
+                    put("descrizione", op.descrizione)
+                    put("km", op.km)
+                    put("costo", op.costo)
+                    put("ordine", (indice + 1) * 10)
+                }
+                database.insert("operazioni", null, opValori)
+            }
+
+            // Il km del veicolo è il massimo di tutti gli interventi e non
+            // diminuisce mai, nemmeno dopo una correzione (D44).
+            val veicoloId = database.rawQuery(
+                "SELECT veicolo_id FROM interventi WHERE id = ?",
+                arrayOf(interventoId.toString())
+            ).use { c -> if (c.moveToFirst()) c.getLong(0) else null }
+            if (veicoloId != null) {
+                val kmMax = database.rawQuery(
+                    """SELECT MAX(o.km) FROM operazioni o
+                       JOIN interventi i ON i.id = o.intervento_id
+                       WHERE i.veicolo_id = ?""",
+                    arrayOf(veicoloId.toString())
+                ).use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getInt(0) else null }
+                if (kmMax != null) {
+                    database.execSQL(
+                        "UPDATE veicoli SET km_attuale = CASE WHEN km_attuale IS NULL OR km_attuale < ? THEN ? ELSE km_attuale END WHERE id = ?",
+                        arrayOf(kmMax, kmMax, veicoloId)
+                    )
+                }
+            }
+
+            database.setTransactionSuccessful()
+            return true
+        } finally {
+            database.endTransaction()
+        }
     }
+
+    /** Elimina solo un intervento dell'utente; quelli dell'officina restano. */
+    fun eliminaIntervento(id: Long): Boolean =
+        db.writableDatabase.delete(
+            "interventi",
+            "id = ? AND fonte = 'cliente'",
+            arrayOf(id.toString())
+        ) > 0
+
+    // --------------------------------------------------------- scadenze
+
+    /** Scadenze del veicolo, dalla più vicina. Sono promemoria personali. */
+    fun scadenze(veicoloId: Long): List<ScadenzaLocale> =
+        db.readableDatabase.rawQuery(
+            "SELECT * FROM scadenze WHERE veicolo_id = ? ORDER BY data_scadenza, id",
+            arrayOf(veicoloId.toString())
+        ).use { c -> buildList { while (c.moveToNext()) add(c.toScadenzaLocale()) } }
+
+    fun scadenza(id: Long): ScadenzaLocale? = db.readableDatabase.rawQuery(
+        "SELECT * FROM scadenze WHERE id = ?", arrayOf(id.toString())
+    ).use { c -> if (c.moveToFirst()) c.toScadenzaLocale() else null }
+
+    fun salvaScadenza(
+        veicoloId: Long,
+        tipo: String,
+        dataScadenza: String,
+        descrizione: String?,
+        kmScadenza: Int?
+    ): Long {
+        val valori = ContentValues().apply {
+            put("veicolo_id", veicoloId)
+            put("tipo", tipo)
+            put("data_scadenza", dataScadenza)
+            put("descrizione", descrizione)
+            put("km_scadenza", kmScadenza)
+            put("stato", "attiva")
+        }
+
+        return db.writableDatabase.insert("scadenze", null, valori)
+    }
+
+    fun aggiornaScadenza(
+        id: Long,
+        tipo: String,
+        dataScadenza: String,
+        descrizione: String?,
+        kmScadenza: Int?
+    ): Boolean {
+        val valori = ContentValues().apply {
+            put("tipo", tipo)
+            put("data_scadenza", dataScadenza)
+            put("descrizione", descrizione)
+            put("km_scadenza", kmScadenza)
+        }
+
+        return db.writableDatabase.update(
+            "scadenze", valori, "id = ?", arrayOf(id.toString())
+        ) > 0
+    }
+
+    fun eliminaScadenza(id: Long): Boolean =
+        db.writableDatabase.delete("scadenze", "id = ?", arrayOf(id.toString())) > 0
 
     /** Interventi non ancora inviati al server (solo veicoli collegati). */
     fun interventiDaSincronizzare(): List<InterventoLocale> {
@@ -307,11 +436,12 @@ class LibrettoLocale(context: Context) {
                 if (inAttesa != null) {
                     database.execSQL(
                         """UPDATE interventi SET
-                             server_id = ?, data_intervento = ?, data_richiamo = ?,
+                             server_id = ?, fonte = ?, data_intervento = ?, data_richiamo = ?,
                              km_richiamo = ?, sincronizzato = 1
                            WHERE id = ?""",
                         arrayOf<Any?>(
                             intervento.serverId,
+                            intervento.fonte ?: "sconosciuta",
                             intervento.dataIntervento,
                             intervento.dataRichiamo,
                             intervento.kmRichiamo,
@@ -324,6 +454,7 @@ class LibrettoLocale(context: Context) {
                     val valori = ContentValues().apply {
                         put("veicolo_id", veicoloId)
                         put("server_id", intervento.serverId)
+                        put("fonte", intervento.fonte ?: "sconosciuta")
                         put("data_intervento", intervento.dataIntervento)
                         put("data_richiamo", intervento.dataRichiamo)
                         put("km_richiamo", intervento.kmRichiamo)
@@ -416,6 +547,8 @@ data class InterventoLocale(
     val id: Long,
     val veicoloId: Long,
     val serverId: Int?,
+    /** `cliente` = inserito dall'utente; `officina` = arrivato dalla sync (read-only). */
+    val fonte: String = "cliente",
     val dataIntervento: String,
     val dataRichiamo: String?,
     val kmRichiamo: Int?,
@@ -426,7 +559,7 @@ data class InterventoLocale(
     fun versoModello(): Intervento = Intervento(
         id = serverId ?: id.toInt(),
         veicoloId = veicoloId.toInt(),
-        fonte = "cliente",
+        fonte = fonte,
         dataIntervento = dataIntervento,
         dataRichiamo = dataRichiamo,
         kmRichiamo = kmRichiamo,
@@ -441,9 +574,22 @@ data class InterventoLocale(
     )
 }
 
+/** Scadenza personale salvata sul telefono. */
+data class ScadenzaLocale(
+    val id: Long,
+    val veicoloId: Long,
+    val serverId: Int?,
+    val tipo: String,
+    val dataScadenza: String,
+    val descrizione: String?,
+    val kmScadenza: Int?,
+    val stato: String
+)
+
 /** Intervento così come arriva dal server (sync del libretto). */
 data class InterventoServizio(
     val serverId: Int,
+    val fonte: String?,
     val dataIntervento: String,
     val dataRichiamo: String?,
     val kmRichiamo: Int?,
@@ -479,11 +625,23 @@ private fun android.database.Cursor.toInterventoLocale(): InterventoLocale = Int
     id = getLong(getColumnIndexOrThrow("id")),
     veicoloId = getLong(getColumnIndexOrThrow("veicolo_id")),
     serverId = getIntOrNull("server_id"),
+    fonte = getString(getColumnIndexOrThrow("fonte")),
     dataIntervento = getString(getColumnIndexOrThrow("data_intervento")),
     dataRichiamo = getStringOrNull("data_richiamo"),
     kmRichiamo = getIntOrNull("km_richiamo"),
     clientUuid = getString(getColumnIndexOrThrow("client_uuid")),
     sincronizzato = getInt(getColumnIndexOrThrow("sincronizzato")) == 1
+)
+
+private fun android.database.Cursor.toScadenzaLocale(): ScadenzaLocale = ScadenzaLocale(
+    id = getLong(getColumnIndexOrThrow("id")),
+    veicoloId = getLong(getColumnIndexOrThrow("veicolo_id")),
+    serverId = getIntOrNull("server_id"),
+    tipo = getString(getColumnIndexOrThrow("tipo")),
+    dataScadenza = getString(getColumnIndexOrThrow("data_scadenza")),
+    descrizione = getStringOrNull("descrizione"),
+    kmScadenza = getIntOrNull("km_scadenza"),
+    stato = getString(getColumnIndexOrThrow("stato"))
 )
 
 private fun android.database.Cursor.getStringOrNull(colonna: String): String? {

@@ -46,6 +46,7 @@ class LocalDb(context: Context) : SQLiteOpenHelper(context, NOME, null, VERSIONE
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 veicolo_id INTEGER NOT NULL,
                 server_id INTEGER NULL,
+                fonte TEXT NOT NULL DEFAULT 'cliente',
                 data_intervento TEXT NOT NULL,
                 data_richiamo TEXT NULL,
                 km_richiamo INTEGER NULL,
@@ -99,15 +100,15 @@ class LocalDb(context: Context) : SQLiteOpenHelper(context, NOME, null, VERSIONE
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // In v1 lo schema locale è ricostruibile: i dati nascono dall'utente
-        // o si riscaricano dal server. Non si fanno migrazioni distruttive
-        // silenziose: si ricrea e si riallinea al prossimo sync.
-        db.execSQL("DROP TABLE IF EXISTS preferenze")
-        db.execSQL("DROP TABLE IF EXISTS scadenze")
-        db.execSQL("DROP TABLE IF EXISTS operazioni")
-        db.execSQL("DROP TABLE IF EXISTS interventi")
-        db.execSQL("DROP TABLE IF EXISTS veicoli")
-        onCreate(db)
+        // Migrazioni incrementali, mai distruttive: i veicoli e gli interventi
+        // di un utente senza officina esistono solo qui.
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE interventi ADD COLUMN fonte TEXT NOT NULL DEFAULT 'cliente'")
+            // I record già sincronizzati possono essere dell'officina: finché
+            // il prossimo sync non porta la fonte vera, non li rendiamo
+            // modificabili (meglio read-only che cancellare dati altrui).
+            db.execSQL("UPDATE interventi SET fonte = 'sconosciuta' WHERE sincronizzato = 1")
+        }
     }
 
     override fun onConfigure(db: SQLiteDatabase) {
@@ -116,7 +117,7 @@ class LocalDb(context: Context) : SQLiteOpenHelper(context, NOME, null, VERSIONE
 
     companion object {
         const val NOME = "officineitalia.db"
-        const val VERSIONE = 1
+        const val VERSIONE = 2
 
         const val STATO_LOCALE = "locale"
         const val STATO_COLLEGATO = "collegato"

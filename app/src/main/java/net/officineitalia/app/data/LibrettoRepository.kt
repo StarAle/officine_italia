@@ -21,6 +21,7 @@ import net.officineitalia.app.data.model.NuovoInterventoRequest
 import net.officineitalia.app.domain.RichiamoCalcolato
 import net.officineitalia.app.domain.RichiamoEngine
 import net.officineitalia.app.domain.TargaNormalizer
+import net.officineitalia.app.domain.TipiIntervento
 import java.time.LocalDate
 
 /**
@@ -120,7 +121,121 @@ class LibrettoRepository(context: Context) {
         operazioni = operazioni
     )
 
-    fun eliminaIntervento(id: Long) = locale.eliminaIntervento(id)
+    fun intervento(id: Long) =
+        locale.intervento(id)?.copy(operazioni = locale.operazioni(id))
+
+    // --------------------------------------------------------- scadenze
+
+    fun scadenze(veicoloId: Long) = locale.scadenze(veicoloId)
+
+    fun scadenza(id: Long) = locale.scadenza(id)
+
+    fun salvaScadenza(
+        veicoloId: Long,
+        tipo: String,
+        dataScadenza: String,
+        descrizione: String?,
+        kmScadenza: Int?
+    ): Long = locale.salvaScadenza(veicoloId, tipo, dataScadenza, descrizione, kmScadenza)
+
+    fun aggiornaScadenza(
+        id: Long,
+        tipo: String,
+        dataScadenza: String,
+        descrizione: String?,
+        kmScadenza: Int?
+    ): Boolean = locale.aggiornaScadenza(id, tipo, dataScadenza, descrizione, kmScadenza)
+
+    fun eliminaScadenza(id: Long) = locale.eliminaScadenza(id)
+
+    /**
+     * Aggiorna un intervento dell'utente.
+     *
+     * - veicolo locale o intervento non ancora sincronizzato → solo DB locale;
+     * - veicolo collegato e intervento già sul server → PATCH, poi DB locale.
+     *   Offline l'operazione non viene finta: si restituisce `Rete` e i dati
+     *   restano quelli attuali, per non creare due verità divergenti.
+     */
+    suspend fun aggiornaIntervento(
+        interventoId: Long,
+        dataIntervento: String,
+        dataRichiamo: String?,
+        kmRichiamo: Int?,
+        operazioni: List<OperazioneLocale>
+    ): ApiResult<Unit> {
+        val intervento = locale.intervento(interventoId)
+            ?: return ApiResult.Errore(404, "not_found", "Intervento non trovato.")
+        if (intervento.fonte != "cliente") {
+            return ApiResult.Errore(403, "forbidden", "Non puoi modificare un intervento dell’officina.")
+        }
+
+        val veicolo = locale.veicolo(intervento.veicoloId)
+        val serverId = intervento.serverId
+        if (veicolo?.collegato == true && intervento.sincronizzato && serverId != null) {
+            when (val esito = chiamataApi {
+                api.modificaIntervento(
+                    serverId,
+                    NuovoInterventoRequest(
+                        dataIntervento = dataIntervento,
+                        dataRichiamo = dataRichiamo,
+                        kmRichiamo = kmRichiamo,
+                        clientUuid = intervento.clientUuid,
+                        operazioni = operazioni.map { op ->
+                            NuovaOperazioneRequest(
+                                tipo = op.tipo,
+                                descrizione = op.descrizione,
+                                km = op.km,
+                                costo = op.costo
+                            )
+                        }
+                    )
+                )
+            }) {
+                is ApiResult.Ok -> Unit
+                is ApiResult.Errore -> return esito
+                ApiResult.Rete -> return ApiResult.Rete
+                ApiResult.NonAutenticato -> return ApiResult.NonAutenticato
+            }
+        }
+
+        return if (locale.aggiornaIntervento(
+                interventoId = interventoId,
+                dataIntervento = dataIntervento,
+                dataRichiamo = dataRichiamo,
+                kmRichiamo = kmRichiamo,
+                operazioni = operazioni
+            )
+        ) {
+            ApiResult.Ok(Unit)
+        } else {
+            ApiResult.Errore(409, "non_aggiornato", "Non è stato possibile aggiornare l’intervento.")
+        }
+    }
+
+    /** Elimina un intervento dell'utente, dal server (se già inviato) e in locale. */
+    suspend fun eliminaIntervento(id: Long): ApiResult<Unit> {
+        val intervento = locale.intervento(id) ?: return ApiResult.Ok(Unit)
+        if (intervento.fonte != "cliente") {
+            return ApiResult.Errore(403, "forbidden", "Non puoi eliminare un intervento dell’officina.")
+        }
+
+        val veicolo = locale.veicolo(intervento.veicoloId)
+        val serverId = intervento.serverId
+        if (veicolo?.collegato == true && intervento.sincronizzato && serverId != null) {
+            when (val esito = chiamataApi { api.eliminaIntervento(serverId) }) {
+                is ApiResult.Ok -> Unit
+                is ApiResult.Errore -> return esito
+                ApiResult.Rete -> return ApiResult.Rete
+                ApiResult.NonAutenticato -> return ApiResult.NonAutenticato
+            }
+        }
+
+        return if (locale.eliminaIntervento(id)) {
+            ApiResult.Ok(Unit)
+        } else {
+            ApiResult.Errore(409, "non_eliminato", "Non è stato possibile eliminare l’intervento.")
+        }
+    }
 
     // -------------------------------------------------------------- richiami
 
@@ -342,6 +457,21 @@ class LibrettoRepository(context: Context) {
         val veicoloLocale = locale.veicoloPerTarga(norm)
         val interventiLocali = veicoloLocale?.let { locale.interventi(it.id) } ?: emptyList()
 
+        // Il server accetta solo i tipi di sistema: un tipo inventato farebbe
+        // scartare l'intero intervento in import. Meglio fermarsi prima, con
+        // un messaggio che dice cosa correggere.
+        val tipoNonValido = interventiLocali
+            .filter { it.fonte == "cliente" }
+            .any { intervento -> intervento.operazioni.any { !TipiIntervento.valido(it.tipo) } }
+        if (tipoNonValido) {
+            return ApiResult.Errore(
+                422,
+                "tipo_non_valido",
+                "Uno o più interventi usano un tipo non riconosciuto. Apri l’intervento, " +
+                    "scegli un tipo dall’elenco e riprova."
+            )
+        }
+
         val corpo = RichiestaCollegamento(
             codice = codice.trim(),
             email = email.trim(),
@@ -512,6 +642,7 @@ class LibrettoRepository(context: Context) {
                             ?: return@mapNotNull null
                         InterventoServizio(
                             serverId = intervento.id,
+                            fonte = intervento.fonte,
                             dataIntervento = data,
                             dataRichiamo = intervento.dataRichiamo,
                             kmRichiamo = intervento.kmRichiamo,

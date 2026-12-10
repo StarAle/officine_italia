@@ -1,5 +1,6 @@
 package net.officineitalia.app.ui.profilo
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
@@ -27,6 +28,10 @@ class ProfiloFragment : Fragment() {
     private var _binding: FragmentProfiloBinding? = null
     private val binding get() = _binding!!
     private val repository get() = (requireActivity().application as OfficineApp).repository
+
+    private companion object {
+        const val PRIVACY_URL = "https://officineitalia.net/privacy"
+    }
 
     /**
      * Esportazione: il file lo sceglie l'utente con il selettore di sistema
@@ -71,6 +76,16 @@ class ProfiloFragment : Fragment() {
             // text/plain, application/octet-stream): si accetta ciò che arriva
             // e la validazione vera la fa LibrettoJson.
             apriFile.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+        }
+        binding.rigaPrivacy.setOnClickListener { apriUrl(PRIVACY_URL) }
+    }
+
+    /** Link alla privacy policy: richiesto da Google Play anche dentro l'app. */
+    private fun apriUrl(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (e: Exception) {
+            avviso(getString(R.string.profilo_privacy_errore))
         }
     }
 

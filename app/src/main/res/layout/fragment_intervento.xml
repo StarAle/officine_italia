@@ -32,6 +32,7 @@
         </LinearLayout>
 
         <TextView
+            android:id="@+id/titolo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
@@ -80,6 +81,24 @@
                 android:inputType="none" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- Km dell'intervento: il veicolo è fermo, il valore è unico -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/kmLayout"
+            style="@style/Widget.OfficineItalia.TextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="@string/intervento_km"
+            app:helperText="@string/intervento_km_nota">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/km"
+                style="@style/Widget.OfficineItalia.TextInputEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number" />
+        </com.google.android.material.textfield.TextInputLayout>
+
         <!-- Operazioni -->
         <TextView
             android:layout_width="match_parent"
@@ -122,6 +141,7 @@
             android:textSize="11sp" />
 
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/dataRichiamoLayout"
             style="@style/Widget.OfficineItalia.TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -139,6 +159,7 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/kmRichiamoLayout"
             style="@style/Widget.OfficineItalia.TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -160,6 +181,16 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
             android:text="@string/intervento_salva" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnElimina"
+            style="@style/Widget.OfficineItalia.Button.Outline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/intervento_elimina"
+            android:textColor="@color/red_500"
+            android:visibility="gone" />
 
         <ProgressBar
             android:id="@+id/progresso"

@@ -9,6 +9,7 @@
     <string name="azione_salva">Salva</string>
     <string name="azione_conferma">Conferma</string>
     <string name="azione_elimina">Elimina</string>
+    <string name="azione_modifica">Modifica</string>
     <string name="azione_chiudi">Chiudi</string>
     <string name="azione_avanti">Avanti</string>
     <string name="azione_indietro">Indietro</string>
@@ -62,9 +63,10 @@
     <!-- Veicolo -->
     <string name="veicolo_interventi">Interventi</string>
     <string name="veicolo_scadenze">Scadenze</string>
-    <string name="veicolo_aggiungi_intervento">Aggiungi</string>
+    <string name="veicolo_aggiungi_intervento">Aggiungi intervento</string>
     <string name="veicolo_nessun_intervento">Nessun intervento registrato.</string>
     <string name="veicolo_nessuna_scadenza">Nessuna scadenza attiva.</string>
+    <string name="veicolo_aggiungi_scadenza">Aggiungi scadenza</string>
     <string name="veicolo_fonte_officina">Officina</string>
     <string name="veicolo_fonte_cliente">Inserito da te</string>
     <string name="veicolo_fonte_manuale">Inserito manualmente</string>
@@ -86,6 +88,8 @@
     <string name="intervento_tipo">Tipo</string>
     <string name="intervento_descrizione">Descrizione</string>
     <string name="intervento_km">Km</string>
+    <string name="intervento_km_nota">Chilometraggio del veicolo, uguale per tutte le operazioni</string>
+    <string name="intervento_km_non_valido">Inserisci un chilometraggio valido.</string>
     <string name="intervento_costo">Costo €</string>
     <string name="intervento_operazione_n">OPERAZIONE %1$d</string>
 
@@ -168,10 +172,40 @@
     <string name="profilo_esci">Esci</string>
     <string name="profilo_versione">OfficineItalia · versione %1$s</string>
     <string name="intervento_sottotitolo">Registra un lavoro fatto fuori dalla tua officina</string>
+    <string name="intervento_tipo_non_valido">Scegli un tipo dall’elenco.</string>
+    <string name="intervento_descrizione_nota">Es. Olio motore, filtro olio, filtro aria</string>
+    <string name="intervento_modifica_titolo">Modifica intervento</string>
+    <string name="intervento_modifica_sottotitolo">Correggi i dati e le operazioni già registrate</string>
+    <string name="intervento_salva_modifiche">Salva modifiche</string>
+    <string name="intervento_elimina">Elimina intervento</string>
+    <string name="intervento_modifica_offline">Per modificare un intervento già inviato all’officina serve la connessione.</string>
+    <string name="intervento_elimina_offline">Per eliminare un intervento già inviato all’officina serve la connessione.</string>
     <string name="intervento_almeno_una">Serve almeno un’operazione</string>
     <string name="intervento_descrizione_obbligatoria">Descrivi il lavoro eseguito</string>
     <string name="intervento_elimina_titolo">Eliminare l’intervento?</string>
     <string name="intervento_elimina_testo">L’intervento verrà rimosso dal libretto. L’operazione non è reversibile.</string>
+    <string name="scadenza_titolo">Nuova scadenza</string>
+    <string name="scadenza_modifica_titolo">Modifica scadenza</string>
+    <string name="scadenza_sottotitolo">Bollo, assicurazione, revisione: tieni tutto sotto controllo</string>
+    <string name="scadenza_tipo">Tipo</string>
+    <string name="scadenza_data">Data di scadenza</string>
+    <string name="scadenza_km">Km</string>
+    <string name="scadenza_km_facoltativo">Facoltativo: promemoria al chilometraggio</string>
+    <string name="scadenza_descrizione">Descrizione (facoltativa)</string>
+    <string name="scadenza_descrizione_nota">Es. Bollo auto, rinnovo assicurazione</string>
+    <string name="scadenza_salva">Salva scadenza</string>
+    <string name="scadenza_modifica_salva">Salva modifiche</string>
+    <string name="scadenza_elimina">Elimina scadenza</string>
+    <string name="scadenza_elimina_titolo">Eliminare la scadenza?</string>
+    <string name="scadenza_elimina_testo">La scadenza verrà rimossa dal libretto. L’operazione non è reversibile.</string>
+    <string name="scadenza_tipo_non_valido">Scegli un tipo dall’elenco.</string>
+    <string name="scadenza_data_non_valida">Scegli una data di scadenza.</string>
+    <string name="scadenza_data_passata">La data non può essere antecedente a oggi.</string>
+    <string name="scadenza_km_non_valido">Inserisci un chilometraggio valido.</string>
+    <string name="scadenza_km_riga">a %1$s km</string>
+    <string name="scadenza_descrizione_lunga">La descrizione è troppo lunga (max 255 caratteri).</string>
+    <string name="scadenza_salvata">Scadenza salvata.</string>
+    <string name="scadenza_eliminata">Scadenza eliminata.</string>
     <string name="scadenza_ok">OK</string>
     <string name="scadenza_imminente">IN SCADENZA</string>
     <string name="scadenza_scaduta">SCADUTA</string>
@@ -210,6 +244,9 @@
     <string name="profilo_importa_fatto_parziale">Importati %1$s e %2$s (%3$s).</string>
     <string name="profilo_importa_nulla">Nessun dato nuovo: il libretto è già aggiornato.</string>
     <string name="profilo_importa_fallito">Non è stato possibile leggere il file.</string>
+    <string name="profilo_privacy">Informativa privacy e termini</string>
+    <string name="profilo_privacy_nota">Come trattiamo i dati · Termini di servizio</string>
+    <string name="profilo_privacy_errore">Nessuna app per aprire il link. Visita officineitalia.net/privacy.</string>
     <string name="profilo_esci_conferma">Dovrai inserire di nuovo email e password per rientrare.</string>
     <string name="punto_separatore" translatable="false">·</string>
 </resources>

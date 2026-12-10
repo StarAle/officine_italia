@@ -196,6 +196,56 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Informazioni legali: il link alla privacy policy è richiesto da Google Play -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.OfficineItalia.Card"
+            android:id="@+id/rigaPrivacy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/barlow_regular"
+                        android:text="@string/profilo_privacy"
+                        android:textColor="@color/ink_100"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/barlow_regular"
+                        android:text="@string/profilo_privacy_nota"
+                        android:textColor="@color/ink_600"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/ink_600" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- Uscita -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEsci"

@@ -241,6 +241,9 @@ data class NuovaOperazioneRequest(
 
 data class EsitoCreazione(val id: Int, val messaggio: String?)
 
+/** Risposta di PATCH/DELETE su un intervento: `{id, messaggio}`. */
+data class EsitoOperazione(val id: Int?, val messaggio: String?)
+
 /** Errore standard dell'API. */
 data class ApiErrorEnvelope(val error: ApiErrorBody?)
 

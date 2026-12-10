@@ -4,6 +4,7 @@ import net.officineitalia.app.data.model.Azienda
 import net.officineitalia.app.data.model.Customer
 import net.officineitalia.app.data.model.DataResponse
 import net.officineitalia.app.data.model.EsitoCreazione
+import net.officineitalia.app.data.model.EsitoOperazione
 import net.officineitalia.app.data.model.Intervento
 import net.officineitalia.app.data.model.Libretto
 import net.officineitalia.app.data.model.ListaResponse
@@ -24,6 +25,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -78,6 +80,12 @@ interface ApiService {
         @Path("id") veicoloId: Int,
         @Body body: NuovoInterventoRequest
     ): Response<EsitoCreazione>
+
+    @PATCH("interventi/{id}")
+    suspend fun modificaIntervento(
+        @Path("id") interventoId: Int,
+        @Body body: NuovoInterventoRequest
+    ): Response<EsitoOperazione>
 
     @DELETE("interventi/{id}")
     suspend fun eliminaIntervento(@Path("id") interventoId: Int): Response<Unit>
