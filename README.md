@@ -1,6 +1,8 @@
 # App Android — OfficineItalia
 
-Applicazione per i **clienti delle officine**: il libretto digitale sempre con sé.
+Applicazione Android per gestire il **libretto di manutenzione del proprio veicolo**.
+Se l'applicazione viene collegata ad un'officina del circuito "Officine Italia", 
+tutti gli interventi dell'officina vengono automaticamente riportati sul libretto.
 
 - Kotlin 2.0.21 · AGP 8.7.3 · Gradle 8.9
 - `minSdk 30` (Android 11) · `targetSdk 36` · package `net.officineitalia.app`
@@ -33,12 +35,13 @@ distribuita.
 
 ## API
 
-Il client parla con l'API del servizio. Il backend non è compreso in questo
+Se questa applicazione viene collegata ad un'officina, allora parla 
+con l'API del servizio. Il backend non è compreso in questo
 repository: per usare l'app in locale serve un server compatibile.
 
 | Build | Base URL |
 |---|---|
-| debug (default) | `http://10.0.2.2/officineitalia.net/api/v1/` (emulatore → host locale) |
+| debug (default) | `http://ip_locale/officineitalia.net/api/v1/` (emulatore → host locale) |
 | debug verso la produzione | si sceglie al momento della build |
 | release | `https://officineitalia.net/api/v1/` |
 
@@ -51,7 +54,7 @@ Per provare l'API pubblica senza creare una release firmata:
 La proprietà vale **solo per la build di debug**; la release punta sempre alla
 produzione. Se manca la barra finale viene aggiunta automaticamente.
 
-Il traffico in chiaro è consentito **solo in debug** verso `10.0.2.2`,
+Il traffico in chiaro è consentito **solo in debug** verso `ip_locale`,
 `localhost` e `127.0.0.1` (`src/debug/res/xml/network_security_config.xml`).
 In release è ammesso solo HTTPS.
 
@@ -173,20 +176,6 @@ JSON: veicoli, interventi e operazioni. Usa il selettore di file di Android
 Implementazione: `data/backup/LibrettoJson.kt` e
 `LibrettoRepository::esportaJson()/importaJson()`. Test: `LibrettoJsonTest`.
 
-## Limiti noti
-
-- La scheda **Scadenze** del veicolo mostra solo lo stato vuoto: le scadenze
-  non sono ancora sincronizzate.
-- Non è ancora possibile modificare un intervento dal dettaglio: l'eliminazione
-  è disponibile con una pressione prolungata sui propri record.
-- Un veicolo **collegato** non è eliminabile dall'app: lo storico appartiene
-  anche all'officina.
-- L'app non riproduce Doze: i test delle notifiche a schermo bloccato
-  richiedono un dispositivo fisico. WorkManager può rinviare il controllo
-  giornaliero: per una consegna garantita serve il push remoto.
-- La splash di sistema di Android 12 è verificata solo per costruzione:
-  l'emulatore disponibile è Android 11.
-
 ## Licenza
 
 Il codice sorgente di questa app è distribuito con **Apache License 2.0**
@@ -196,7 +185,3 @@ da una licenza di marchio: vedi `TRADEMARKS.md`.
 I font **Barlow** e **Barlow Condensed** sono distribuiti con **SIL Open Font
 License 1.1** (vedi `licenses/OFL-Barlow.txt`). Le librerie di terze parti sono
 elencate in `THIRD-PARTY.md`.
-
-Non pubblicare nel repository `keystore.properties`, la cartella `keystore/`,
-`local.properties`, output di build o APK firmati. Il file `.gitignore` è già
-predisposto per escluderli.
