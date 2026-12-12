@@ -119,6 +119,11 @@ class VeicoloFragment : Fragment() {
             binding.swipe.isRefreshing = false
         }
 
+        binding.btnModificaVeicolo.setOnClickListener {
+            (activity as? MainActivity)?.mostraSchermoPieno(
+                NuovoVeicoloFragment.modifica(veicoloId)
+            )
+        }
         binding.btnEliminaVeicolo.setOnClickListener { confermaEliminazioneVeicolo() }
 
         carica()

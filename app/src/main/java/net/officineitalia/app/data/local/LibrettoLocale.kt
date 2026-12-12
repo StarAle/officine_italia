@@ -50,7 +50,8 @@ class LibrettoLocale(context: Context) {
         anno: Int?,
         vin: String?,
         colore: String?,
-        alimentazione: String?
+        alimentazione: String?,
+        kmAttuale: Int?
     ): Long {
         veicoloPerTarga(targaNorm)?.let { return it.id }
 
@@ -63,11 +64,52 @@ class LibrettoLocale(context: Context) {
             put("vin", vin)
             put("colore", colore)
             put("alimentazione", alimentazione)
+            put("km_attuale", kmAttuale)
             put("stato", LocalDb.STATO_LOCALE)
             put("creato_il", System.currentTimeMillis())
         }
 
         return db.writableDatabase.insert("veicoli", null, valori)
+    }
+
+    /**
+     * Aggiorna i dati del veicolo. Targa e km si toccano solo quando il
+     * chiamante lo consente (veicolo locale); per i collegati restano quelli
+     * del server.
+     */
+    fun aggiornaVeicolo(
+        veicoloId: Long,
+        targa: String,
+        targaNorm: String,
+        marca: String?,
+        modello: String?,
+        anno: Int?,
+        vin: String?,
+        colore: String?,
+        alimentazione: String?,
+        kmAttuale: Int?,
+        aggiornaTarga: Boolean,
+        aggiornaKm: Boolean
+    ): Boolean {
+        val valori = ContentValues().apply {
+            if (aggiornaTarga) {
+                put("targa", targa)
+                put("targa_norm", targaNorm)
+            }
+            put("marca", marca)
+            put("modello", modello)
+            put("anno", anno)
+            put("vin", vin)
+            put("colore", colore)
+            put("alimentazione", alimentazione)
+            if (aggiornaKm) {
+                put("km_attuale", kmAttuale)
+            }
+        }
+
+        return db.writableDatabase.update(
+            "veicoli", valori, "id = ?", arrayOf(veicoloId.toString())
+        ) > 0
     }
 
     /**

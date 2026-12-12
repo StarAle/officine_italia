@@ -48,6 +48,13 @@
                         android:layout_height="1dp"
                         android:layout_weight="1" />
 
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnModificaVeicolo"
+                        style="@style/Widget.OfficineItalia.Button.TextMuted"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/azione_modifica" />
+
                     <!-- Eliminazione: solo per i veicoli che vivono solo sul telefono (D56). -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnEliminaVeicolo"

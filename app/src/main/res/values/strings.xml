@@ -95,6 +95,16 @@
 
     <!-- Nuovo veicolo -->
     <string name="veicolo_nuovo_titolo">Aggiungi un veicolo</string>
+    <string name="veicolo_modifica_titolo">Modifica veicolo</string>
+    <string name="veicolo_modifica_testo">Correggi i dati del libretto del veicolo.</string>
+    <string name="veicolo_modifica_azione">Salva modifiche</string>
+    <string name="veicolo_km">Km attuali</string>
+    <string name="veicolo_km_nota">Facoltativo: chilometraggio attuale</string>
+    <string name="veicolo_km_non_valido">Inserisci un chilometraggio valido.</string>
+    <string name="veicolo_alimentazione_non_valida">Scegli un’alimentazione dall’elenco.</string>
+    <string name="veicolo_km_sotto_interventi">I km non possono essere inferiori a %1$s km registrati in un intervento.</string>
+    <string name="veicolo_targa_bloccata">La targa non è modificabile su un veicolo collegato.</string>
+    <string name="veicolo_km_bloccato">I km sono aggiornati dall’officina e non sono modificabili.</string>
     <string name="veicolo_nuovo_testo">Puoi tenere il libretto anche dei veicoli che nessuna officina ha ancora registrato. Se la targa è già nel sistema, dovrai portarla in officina per collegarla.</string>
     <string name="veicolo_nuovo_azione">Aggiungi al libretto</string>
     <string name="veicolo_targa">Targa *</string>

@@ -18,6 +18,7 @@ import net.officineitalia.app.data.model.OperazioneLocaleBody
 import net.officineitalia.app.data.model.RichiestaCollegamento
 import net.officineitalia.app.data.model.VeicoloLocaleBody
 import net.officineitalia.app.data.model.NuovoInterventoRequest
+import net.officineitalia.app.domain.ModificaVeicolo
 import net.officineitalia.app.domain.RichiamoCalcolato
 import net.officineitalia.app.domain.RichiamoEngine
 import net.officineitalia.app.domain.TargaNormalizer
@@ -34,6 +35,15 @@ import java.time.LocalDate
  *
  * Un veicolo "locale" non lascia mai il telefono.
  */
+/** Esito della modifica dei dati del veicolo. */
+sealed interface EsitoModificaVeicolo {
+    data object Ok : EsitoModificaVeicolo
+    data object TargaNonValida : EsitoModificaVeicolo
+    data object TargaDuplicata : EsitoModificaVeicolo
+    data class KmSottoInterventi(val km: Int) : EsitoModificaVeicolo
+    data object NonTrovato : EsitoModificaVeicolo
+}
+
 class LibrettoRepository(context: Context) {
 
     private val appContext = context.applicationContext
@@ -71,7 +81,8 @@ class LibrettoRepository(context: Context) {
         anno: Int?,
         vin: String?,
         colore: String?,
-        alimentazione: String?
+        alimentazione: String?,
+        kmAttuale: Int? = null
     ): Long? {
         val norm = TargaNormalizer.normalizza(targa)
         if (norm.isEmpty()) return null
@@ -85,8 +96,72 @@ class LibrettoRepository(context: Context) {
             anno = anno,
             vin = vin?.trim()?.ifBlank { null }?.uppercase(),
             colore = colore?.trim()?.ifBlank { null },
-            alimentazione = alimentazione?.trim()?.ifBlank { null }
+            alimentazione = alimentazione?.trim()?.ifBlank { null },
+            kmAttuale = kmAttuale
         )
+    }
+
+    /**
+     * Modifica i dati del veicolo.
+     *
+     * Su un veicolo **locale** si può correggere tutto, targa compresa, e i km
+     * non possono scendere sotto il massimo degli interventi già registrati.
+     * Su un veicolo **collegato** targa e km restano quelli del server: gli
+     * altri dati si aggiornano solo sul telefono.
+     */
+    fun aggiornaVeicolo(
+        veicoloId: Long,
+        targa: String,
+        marca: String?,
+        modello: String?,
+        anno: Int?,
+        vin: String?,
+        colore: String?,
+        alimentazione: String?,
+        kmAttuale: Int?
+    ): EsitoModificaVeicolo {
+        val esistente = locale.veicolo(veicoloId)
+            ?: return EsitoModificaVeicolo.NonTrovato
+        val norm = TargaNormalizer.normalizza(targa)
+        if (norm.isEmpty()) return EsitoModificaVeicolo.TargaNonValida
+
+        val aggiornaTarga = ModificaVeicolo.targaModificabile(esistente.collegato)
+        val aggiornaKm = ModificaVeicolo.kmModificabile(esistente.collegato)
+
+        if (aggiornaTarga) {
+            val altra = locale.veicoloPerTarga(norm)
+            if (altra != null && altra.id != veicoloId) {
+                return EsitoModificaVeicolo.TargaDuplicata
+            }
+        }
+
+        if (aggiornaKm) {
+            val kmMax = locale.interventi(veicoloId)
+                .mapNotNull { intervento ->
+                    intervento.operazioni.mapNotNull { it.km }.maxOrNull()
+                }
+                .maxOrNull()
+            if (kmMax != null && !ModificaVeicolo.kmAccettabile(kmAttuale, kmMax)) {
+                return EsitoModificaVeicolo.KmSottoInterventi(kmMax)
+            }
+        }
+
+        val aggiornato = locale.aggiornaVeicolo(
+            veicoloId = veicoloId,
+            targa = if (aggiornaTarga) TargaNormalizer.formatta(targa) else esistente.targa,
+            targaNorm = if (aggiornaTarga) norm else esistente.targaNorm,
+            marca = marca?.trim()?.ifBlank { null },
+            modello = modello?.trim()?.ifBlank { null },
+            anno = anno,
+            vin = vin?.trim()?.ifBlank { null }?.uppercase(),
+            colore = colore?.trim()?.ifBlank { null },
+            alimentazione = alimentazione?.trim()?.ifBlank { null },
+            kmAttuale = if (aggiornaKm) kmAttuale else esistente.kmAttuale,
+            aggiornaTarga = aggiornaTarga,
+            aggiornaKm = aggiornaKm
+        )
+
+        return if (aggiornato) EsitoModificaVeicolo.Ok else EsitoModificaVeicolo.NonTrovato
     }
 
     /**
@@ -361,7 +436,8 @@ class LibrettoRepository(context: Context) {
                     anno = daImportare.anno,
                     vin = daImportare.vin,
                     colore = daImportare.colore,
-                    alimentazione = daImportare.alimentazione
+                    alimentazione = daImportare.alimentazione,
+                    kmAttuale = daImportare.kmAttuale
                 )
                 if (nuovo <= 0L) return@forEach
                 creati++
@@ -526,7 +602,8 @@ class LibrettoRepository(context: Context) {
             anno = null,
             vin = null,
             colore = null,
-            alimentazione = null
+            alimentazione = null,
+            kmAttuale = null
         )
 
         locale.segnaCollegato(veicoloId, risposta.veicoloId)
