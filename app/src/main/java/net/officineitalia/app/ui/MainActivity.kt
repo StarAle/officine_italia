@@ -8,6 +8,10 @@ import android.provider.Settings
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.lifecycle.lifecycleScope
@@ -37,8 +41,27 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Android 15+ disegna l'app anche sotto le barre di sistema. Gestiamo
+        // gli inset una volta sola qui: contenuto, barra inferiore e FAB
+        // restano sempre sopra la barra di navigazione (anche a 3 pulsanti).
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { vista, insets ->
+            val barre = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars()
+                    or WindowInsetsCompat.Type.displayCutout()
+                    or WindowInsetsCompat.Type.ime()
+            )
+            vista.updatePadding(
+                left = barre.left,
+                top = barre.top,
+                right = barre.right,
+                bottom = barre.bottom
+            )
+            insets
+        }
 
         binding.nav.setOnItemSelectedListener { item ->
             when (item.itemId) {

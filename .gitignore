@@ -36,3 +36,6 @@ Thumbs.db
 
 # File che il progetto non usa (niente Firebase/Play Services)
 google-services.json
+
+# Screenshot e materiale ricevuto dai tester: mai nel repository
+temp/

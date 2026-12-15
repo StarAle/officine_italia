@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/carbon_850">
+    android:background="@color/carbon_900">
 
     <!-- Contenitore dei fragment: occupa tutto tranne la barra -->
     <androidx.fragment.app.FragmentContainerView
