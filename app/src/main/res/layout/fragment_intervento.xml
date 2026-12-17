@@ -55,7 +55,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/bg_badge_red"
+            android:background="@drawable/bg_messaggio_red"
             android:fontFamily="@font/barlow_medium"
             android:paddingHorizontal="14dp"
             android:paddingVertical="10dp"
