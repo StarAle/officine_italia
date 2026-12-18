@@ -248,9 +248,9 @@
     </plurals>
     <string name="profilo_dati">DATI E BACKUP</string>
     <string name="profilo_esporta">Esporta libretto (JSON)</string>
-    <string name="profilo_esporta_nota">Tutti i veicoli e gli interventi in un file</string>
+    <string name="profilo_esporta_nota">Tutti i veicoli, interventi e scadenze in un file</string>
     <string name="profilo_importa">Importa da file (JSON)</string>
-    <string name="profilo_importa_nota">Ripristina un libretto esportato</string>
+    <string name="profilo_importa_nota">Ripristina veicoli, interventi e scadenze</string>
     <string name="profilo_esporta_titolo">Salva il libretto</string>
     <string name="profilo_esporta_fatto">Libretto esportato.</string>
     <string name="profilo_esporta_fallito">Non è stato possibile salvare il file.</string>
@@ -264,6 +264,18 @@
         <item quantity="one">%d intervento</item>
         <item quantity="other">%d interventi</item>
     </plurals>
+    <plurals name="profilo_importa_scadenze">
+        <item quantity="one">%d scadenza</item>
+        <item quantity="other">%d scadenze</item>
+    </plurals>
+    <plurals name="profilo_importa_scadenze_duplicate">
+        <item quantity="one">%d scadenza già presente</item>
+        <item quantity="other">%d scadenze già presenti</item>
+    </plurals>
+    <plurals name="profilo_importa_scadenze_scartate">
+        <item quantity="one">%d scadenza scartata</item>
+        <item quantity="other">%d scadenze scartate</item>
+    </plurals>
     <plurals name="profilo_importa_duplicati">
         <item quantity="one">%d duplicato</item>
         <item quantity="other">%d duplicati</item>
@@ -273,11 +285,11 @@
         <item quantity="other">%d scartati</item>
     </plurals>
     <plurals name="profilo_importa_collegati">
-        <item quantity="one">%d collegato saltato</item>
-        <item quantity="other">%d collegati saltati</item>
+        <item quantity="one">%d veicolo collegato: interventi non importati</item>
+        <item quantity="other">%d veicoli collegati: interventi non importati</item>
     </plurals>
-    <string name="profilo_importa_fatto">Importati %1$s e %2$s.</string>
-    <string name="profilo_importa_fatto_parziale">Importati %1$s e %2$s (%3$s).</string>
+    <string name="profilo_importa_fatto">Importati %1$s, %2$s e %3$s.</string>
+    <string name="profilo_importa_fatto_parziale">Importati %1$s, %2$s e %3$s (%4$s).</string>
     <string name="profilo_importa_nulla">Nessun dato nuovo: il libretto è già aggiornato.</string>
     <string name="profilo_importa_fallito">Non è stato possibile leggere il file.</string>
     <string name="profilo_privacy">Informativa privacy e termini</string>

@@ -153,7 +153,9 @@ class ProfiloFragment : Fragment() {
                 is net.officineitalia.app.data.LibrettoRepository.Importazione.Fatto -> {
                     val r = esito.esito
                     if (r.vuoto && r.veicoliCreati == 0 && r.veicoliAggiornati == 0 &&
-                        r.interventiDuplicati == 0 && r.veicoliCollegatiSaltati == 0
+                        r.interventiDuplicati == 0 && r.veicoliCollegatiSaltati == 0 &&
+                        r.scadenzeImportate == 0 && r.scadenzeDuplicati == 0 &&
+                        r.scadenzeScartate == 0
                     ) {
                         avviso(getString(R.string.profilo_importa_nulla))
                     } else {
@@ -165,6 +167,10 @@ class ProfiloFragment : Fragment() {
                             R.plurals.profilo_importa_interventi,
                             r.interventiImportati
                         )
+                        val scadenze = testoPlurale(
+                            R.plurals.profilo_importa_scadenze,
+                            r.scadenzeImportate
+                        )
                         val dettagli = buildList {
                             if (r.interventiDuplicati > 0) {
                                 add(testoPlurale(R.plurals.profilo_importa_duplicati, r.interventiDuplicati))
@@ -172,18 +178,25 @@ class ProfiloFragment : Fragment() {
                             if (r.interventiScartati > 0) {
                                 add(testoPlurale(R.plurals.profilo_importa_scartati, r.interventiScartati))
                             }
+                            if (r.scadenzeDuplicati > 0) {
+                                add(testoPlurale(R.plurals.profilo_importa_scadenze_duplicate, r.scadenzeDuplicati))
+                            }
+                            if (r.scadenzeScartate > 0) {
+                                add(testoPlurale(R.plurals.profilo_importa_scadenze_scartate, r.scadenzeScartate))
+                            }
                             if (r.veicoliCollegatiSaltati > 0) {
                                 add(testoPlurale(R.plurals.profilo_importa_collegati, r.veicoliCollegatiSaltati))
                             }
                         }
                         avviso(
                             if (dettagli.isEmpty()) {
-                                getString(R.string.profilo_importa_fatto, veicoli, interventi)
+                                getString(R.string.profilo_importa_fatto, veicoli, interventi, scadenze)
                             } else {
                                 getString(
                                     R.string.profilo_importa_fatto_parziale,
                                     veicoli,
                                     interventi,
+                                    scadenze,
                                     dettagli.joinToString(", ")
                                 )
                             }

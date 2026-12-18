@@ -6,13 +6,15 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import net.officineitalia.app.domain.TargaNormalizer
+import net.officineitalia.app.domain.TipiScadenza
 import java.time.LocalDate
+import java.util.UUID
 
 /**
  * Esportazione e importazione del libretto in JSON (D58).
  *
- * Il file contiene **tutti i veicoli del telefono** con i loro interventi e le
- * operazioni: serve per backup, cambio dispositivo e portabilità GDPR. Non è
+ * Il file contiene **tutti i veicoli del telefono** con i loro interventi, le
+ * operazioni e le scadenze personali: serve per backup, cambio dispositivo e portabilità GDPR. Non è
  * un canale per spostare lo storico da una persona all'altra: quando una
  * targa viene validata, lo storico è già visibile a chi ne diventa
  * proprietario.
@@ -25,12 +27,13 @@ object LibrettoJson {
     /** Firma del file: un JSON qualsiasi non deve essere importato. */
     const val FORMATO = "officineitalia.libretto"
 
-    /** Versione del formato. Un file più nuovo viene rifiutato. */
-    const val VERSIONE = 1
+    /** Versione 2: scadenze incluse. La versione 1 non è più supportata. */
+    const val VERSIONE = 2
 
     const val MAX_BYTE = 5 * 1024 * 1024
     const val MAX_VEICOLI = 200
     const val MAX_INTERVENTI_VEICOLO = 2000
+    const val MAX_SCADENZE_VEICOLO = 200
 
     // ------------------------------------------------------------ esportazione
 
@@ -43,7 +46,19 @@ object LibrettoJson {
         val colore: String?,
         val alimentazione: String?,
         val kmAttuale: Int?,
-        val interventi: List<InterventoDaEsportare>
+        val interventi: List<InterventoDaEsportare>,
+        val scadenze: List<ScadenzaDaEsportare> = emptyList()
+    )
+
+    data class ScadenzaDaEsportare(
+        val uuid: String,
+        val tipo: String,
+        val dataScadenza: String,
+        val descrizione: String?,
+        val kmScadenza: Int?,
+        val stato: String,
+        val ricorrenzaMesi: Int?,
+        val avvisiGiorni: List<Int>
     )
 
     data class InterventoDaEsportare(
@@ -108,6 +123,23 @@ object LibrettoJson {
             }
             voce.add("interventi", elencoInterventi)
 
+            val elencoScadenze = JsonArray()
+            veicolo.scadenze.forEach { scadenza ->
+                val voceScadenza = JsonObject()
+                voceScadenza.addProperty("uuid", scadenza.uuid)
+                voceScadenza.addProperty("tipo", scadenza.tipo)
+                voceScadenza.addProperty("data_scadenza", scadenza.dataScadenza)
+                voceScadenza.addProperty("descrizione", scadenza.descrizione)
+                voceScadenza.addProperty("km_scadenza", scadenza.kmScadenza)
+                voceScadenza.addProperty("stato", scadenza.stato)
+                voceScadenza.addProperty("ricorrenza_mesi", scadenza.ricorrenzaMesi)
+                val avvisi = JsonArray()
+                scadenza.avvisiGiorni.forEach { avvisi.add(it) }
+                voceScadenza.add("avvisi_giorni", avvisi)
+                elencoScadenze.add(voceScadenza)
+            }
+            voce.add("scadenze", elencoScadenze)
+
             elencoVeicoli.add(voce)
         }
         radice.add("veicoli", elencoVeicoli)
@@ -120,7 +152,9 @@ object LibrettoJson {
     data class Documento(
         val veicoli: List<VeicoloDaEsportare>,
         /** Interventi presenti nel file ma scartati perché non validi. */
-        val interventiScartati: Int
+        val interventiScartati: Int,
+        /** Scadenze presenti nel file ma scartate perché non valide. */
+        val scadenzeScartate: Int = 0
     )
 
     sealed class Analisi {
@@ -163,8 +197,8 @@ object LibrettoJson {
         if (versione > VERSIONE) {
             return Analisi.NonValido("Il file è stato creato con una versione più recente dell'app: aggiorna l'app e riprova.")
         }
-        if (versione < 1) {
-            return Analisi.NonValido("Versione del formato non riconosciuta.")
+        if (versione < VERSIONE) {
+            return Analisi.NonValido("I backup della versione precedente non sono più supportati: esporta di nuovo il libretto con questa versione dell'app.")
         }
 
         val elenco = oggetto.get("veicoli")
@@ -178,6 +212,7 @@ object LibrettoJson {
 
         val veicoli = mutableListOf<VeicoloDaEsportare>()
         var scartati = 0
+        var scadenzeScartate = 0
 
         voci.forEach { voce ->
             if (!voce.isJsonObject) {
@@ -208,6 +243,24 @@ object LibrettoJson {
                 }
             }
 
+            val scadenze = mutableListOf<ScadenzaDaEsportare>()
+            val vociScadenze = oggettoVeicolo.get("scadenze")
+            if (vociScadenze != null && vociScadenze.isJsonArray) {
+                if (vociScadenze.asJsonArray.size() > MAX_SCADENZE_VEICOLO) {
+                    return Analisi.NonValido(
+                        "Il veicolo $targa ha troppe scadenze (massimo $MAX_SCADENZE_VEICOLO)."
+                    )
+                }
+                vociScadenze.asJsonArray.forEach { voceScadenza ->
+                    val scadenza = scadenzaValida(voceScadenza)
+                    if (scadenza == null) {
+                        scadenzeScartate++
+                    } else {
+                        scadenze.add(scadenza)
+                    }
+                }
+            }
+
             veicoli.add(
                 VeicoloDaEsportare(
                     targa = TargaNormalizer.normalizza(targa),
@@ -218,7 +271,8 @@ object LibrettoJson {
                     colore = oggettoVeicolo.stringa("colore")?.trim()?.ifBlank { null },
                     alimentazione = oggettoVeicolo.stringa("alimentazione")?.trim()?.ifBlank { null },
                     kmAttuale = oggettoVeicolo.intero("km_attuale")?.takeIf { it >= 0 },
-                    interventi = interventi
+                    interventi = interventi,
+                    scadenze = scadenze
                 )
             )
         }
@@ -227,7 +281,7 @@ object LibrettoJson {
             return Analisi.NonValido("Il file non contiene veicoli leggibili.")
         }
 
-        return Analisi.Valido(Documento(veicoli, scartati))
+        return Analisi.Valido(Documento(veicoli, scartati, scadenzeScartate))
     }
 
     /** Un intervento è valido solo se ha data corretta e almeno un'operazione. */
@@ -288,6 +342,57 @@ object LibrettoJson {
             kmRichiamo = oggetto.intero("km_richiamo")?.takeIf { it >= 0 },
             operazioni = operazioni
         )
+    }
+
+    private fun scadenzaValida(voce: JsonElement): ScadenzaDaEsportare? {
+        if (!voce.isJsonObject) return null
+        val oggetto = voce.asJsonObject
+
+        val uuid = oggetto.stringa("uuid")?.trim().orEmpty()
+        if (!uuidValido(uuid)) return null
+
+        val tipo = oggetto.stringa("tipo")?.trim().orEmpty()
+        if (!TipiScadenza.valido(tipo)) return null
+
+        val data = oggetto.stringa("data_scadenza")?.trim().orEmpty()
+        if (!dataValida(data)) return null
+
+        val stato = oggetto.stringa("stato")?.trim()
+            ?.takeIf { it in setOf("attiva", "completata", "annullata") }
+            ?: "attiva"
+        val ricorrenza = oggetto.intero("ricorrenza_mesi")?.takeIf { it in 1..120 }
+        val avvisi = mutableListOf<Int>()
+        val vociAvvisi = oggetto.get("avvisi_giorni")
+        if (vociAvvisi != null && vociAvvisi.isJsonArray) {
+            vociAvvisi.asJsonArray.forEach { voceAvviso ->
+                if (voceAvviso.isJsonPrimitive) {
+                    try {
+                        val giorni = voceAvviso.asInt
+                        if (giorni in 0..365) avvisi.add(giorni)
+                    } catch (e: Exception) {
+                        // Un singolo avviso malformato non invalida la scadenza.
+                    }
+                }
+            }
+        }
+
+        return ScadenzaDaEsportare(
+            uuid = uuid,
+            tipo = tipo,
+            dataScadenza = data,
+            descrizione = oggetto.stringa("descrizione")?.trim()?.ifBlank { null }?.take(255),
+            kmScadenza = oggetto.intero("km_scadenza")?.takeIf { it >= 0 },
+            stato = stato,
+            ricorrenzaMesi = ricorrenza,
+            avvisiGiorni = avvisi.distinct().sortedDescending()
+        )
+    }
+
+    private fun uuidValido(valore: String): Boolean = try {
+        UUID.fromString(valore)
+        valore.length == 36
+    } catch (e: Exception) {
+        false
     }
 
     /** Date ISO `YYYY-MM-DD` reali (non "2026-02-31"). */

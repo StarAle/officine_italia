@@ -337,6 +337,12 @@ class LibrettoLocale(context: Context) {
      * Una sola scadenza attiva per tipo e veicolo (es. un solo bollo).
      * In modifica si esclude la scadenza corrente.
      */
+    fun esisteScadenzaUuid(uuid: String): Boolean =
+        db.readableDatabase.rawQuery(
+            "SELECT 1 FROM scadenze WHERE uuid = ? LIMIT 1",
+            arrayOf(uuid)
+        ).use { c -> c.moveToFirst() }
+
     fun esisteScadenzaPerTipo(veicoloId: Long, tipo: String, escludiId: Long = 0): Boolean {
         val sql = if (escludiId > 0) {
             "SELECT 1 FROM scadenze WHERE veicolo_id = ? AND tipo = ? AND id <> ? LIMIT 1"
@@ -359,7 +365,9 @@ class LibrettoLocale(context: Context) {
         descrizione: String?,
         kmScadenza: Int?,
         ricorrenzaMesi: Int? = null,
-        avvisiGiorni: List<Int> = listOf(0)
+        avvisiGiorni: List<Int> = listOf(0),
+        uuid: String? = null,
+        stato: String = "attiva"
     ): Long {
         val valori = ContentValues().apply {
             put("veicolo_id", veicoloId)
@@ -370,6 +378,8 @@ class LibrettoLocale(context: Context) {
             put("stato", "attiva")
             put("ricorrenza_mesi", ricorrenzaMesi)
             put("avvisi_giorni", Scadenze.serializzaAvvisi(avvisiGiorni))
+            put("uuid", uuid ?: UUID.randomUUID().toString())
+            put("stato", stato)
         }
 
         return db.writableDatabase.insert("scadenze", null, valori)
@@ -696,6 +706,7 @@ data class ScadenzaLocale(
     val descrizione: String?,
     val kmScadenza: Int?,
     val stato: String,
+    val uuid: String = "",
     val ricorrenzaMesi: Int? = null,
     val avvisiGiorni: List<Int> = emptyList()
 )
@@ -763,6 +774,7 @@ private fun android.database.Cursor.toScadenzaLocale(): ScadenzaLocale = Scadenz
     descrizione = getStringOrNull("descrizione"),
     kmScadenza = getIntOrNull("km_scadenza"),
     stato = getString(getColumnIndexOrThrow("stato")),
+    uuid = getString(getColumnIndexOrThrow("uuid")),
     ricorrenzaMesi = getIntOrNull("ricorrenza_mesi"),
     avvisiGiorni = Scadenze.parseAvvisi(getStringOrNull("avvisi_giorni"))
 )

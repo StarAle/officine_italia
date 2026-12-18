@@ -212,9 +212,12 @@ class LibrettoRepository(context: Context) {
         descrizione: String?,
         kmScadenza: Int?,
         ricorrenzaMesi: Int? = null,
-        avvisiGiorni: List<Int> = listOf(0)
+        avvisiGiorni: List<Int> = listOf(0),
+        uuid: String? = null,
+        stato: String = "attiva"
     ): Long = locale.salvaScadenza(
-        veicoloId, tipo, dataScadenza, descrizione, kmScadenza, ricorrenzaMesi, avvisiGiorni
+        veicoloId, tipo, dataScadenza, descrizione, kmScadenza, ricorrenzaMesi,
+        avvisiGiorni, uuid, stato
     )
 
     fun aggiornaScadenza(
@@ -350,7 +353,7 @@ class LibrettoRepository(context: Context) {
     // ----------------------------------------------------- export/import JSON
 
     /**
-     * Tutti i veicoli con i loro interventi, in JSON (D58).
+     * Tutti i veicoli con interventi e scadenze, in JSON versione 2 (D58).
      * Non contatta il server: è un backup del telefono.
      */
     fun esportaJson(versioneApp: String): String {
@@ -379,6 +382,18 @@ class LibrettoRepository(context: Context) {
                             )
                         }
                     )
+                },
+                scadenze = locale.scadenze(veicolo.id).map { scadenza ->
+                    net.officineitalia.app.data.backup.LibrettoJson.ScadenzaDaEsportare(
+                        uuid = scadenza.uuid,
+                        tipo = scadenza.tipo,
+                        dataScadenza = scadenza.dataScadenza,
+                        descrizione = scadenza.descrizione,
+                        kmScadenza = scadenza.kmScadenza,
+                        stato = scadenza.stato,
+                        ricorrenzaMesi = scadenza.ricorrenzaMesi,
+                        avvisiGiorni = scadenza.avvisiGiorni
+                    )
                 }
             )
         }
@@ -398,10 +413,14 @@ class LibrettoRepository(context: Context) {
         val veicoliCollegatiSaltati: Int,
         val interventiImportati: Int,
         val interventiDuplicati: Int,
-        val interventiScartati: Int
+        val interventiScartati: Int,
+        val scadenzeImportate: Int,
+        val scadenzeDuplicati: Int,
+        val scadenzeScartate: Int
     ) {
         val vuoto: Boolean
-            get() = interventiImportati == 0 && interventiDuplicati == 0
+            get() = interventiImportati == 0 && interventiDuplicati == 0 &&
+                scadenzeImportate == 0 && scadenzeDuplicati == 0 && scadenzeScartate == 0
     }
 
     sealed class Importazione {
@@ -432,6 +451,40 @@ class LibrettoRepository(context: Context) {
         var collegatiSaltati = 0
         var importati = 0
         var duplicati = 0
+        var scadenzeImportate = 0
+        var scadenzeDuplicati = 0
+        var scadenzeScartate = 0
+
+        fun importaScadenze(
+            veicoloId: Long,
+            scadenze: List<net.officineitalia.app.data.backup.LibrettoJson.ScadenzaDaEsportare>
+        ) {
+            scadenze.forEach { scadenza ->
+                if (locale.esisteScadenzaUuid(scadenza.uuid)) {
+                    scadenzeDuplicati++
+                    return@forEach
+                }
+                if (locale.esisteScadenzaPerTipo(veicoloId, scadenza.tipo)) {
+                    // Il veicolo ha già una scadenza di quel tipo con un altro
+                    // UUID: non creiamo un doppione.
+                    scadenzeScartate++
+                    return@forEach
+                }
+
+                locale.salvaScadenza(
+                    veicoloId = veicoloId,
+                    tipo = scadenza.tipo,
+                    dataScadenza = scadenza.dataScadenza,
+                    descrizione = scadenza.descrizione,
+                    kmScadenza = scadenza.kmScadenza,
+                    ricorrenzaMesi = scadenza.ricorrenzaMesi,
+                    avvisiGiorni = scadenza.avvisiGiorni,
+                    uuid = scadenza.uuid,
+                    stato = scadenza.stato
+                )
+                scadenzeImportate++
+            }
+        }
 
         documento.veicoli.forEach { daImportare ->
             val norm = TargaNormalizer.normalizza(daImportare.targa)
@@ -439,7 +492,10 @@ class LibrettoRepository(context: Context) {
 
             val esistente = locale.veicoloPerTarga(norm)
             if (esistente != null && esistente.collegato) {
+                // Gli interventi di un veicolo collegato restano al server,
+                // ma le scadenze sono solo locali: vanno ripristinate anche qui.
                 collegatiSaltati++
+                importaScadenze(esistente.id, daImportare.scadenze)
                 return@forEach
             }
 
@@ -507,6 +563,8 @@ class LibrettoRepository(context: Context) {
                 )
                 importati++
             }
+
+            importaScadenze(veicoloId, daImportare.scadenze)
         }
 
         return Importazione.Fatto(
@@ -516,7 +574,10 @@ class LibrettoRepository(context: Context) {
                 veicoliCollegatiSaltati = collegatiSaltati,
                 interventiImportati = importati,
                 interventiDuplicati = duplicati,
-                interventiScartati = documento.interventiScartati
+                interventiScartati = documento.interventiScartati,
+                scadenzeImportate = scadenzeImportate,
+                scadenzeDuplicati = scadenzeDuplicati,
+                scadenzeScartate = scadenzeScartate + documento.scadenzeScartate
             )
         )
     }

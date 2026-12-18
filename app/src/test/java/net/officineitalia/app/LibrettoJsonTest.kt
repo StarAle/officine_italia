@@ -16,7 +16,8 @@ class LibrettoJsonTest {
 
     private fun veicolo(
         targa: String = "AB123CD",
-        interventi: List<LibrettoJson.InterventoDaEsportare> = listOf(intervento())
+        interventi: List<LibrettoJson.InterventoDaEsportare> = listOf(intervento()),
+        scadenze: List<LibrettoJson.ScadenzaDaEsportare> = emptyList()
     ) = LibrettoJson.VeicoloDaEsportare(
         targa = targa,
         marca = "Fiat",
@@ -26,7 +27,23 @@ class LibrettoJsonTest {
         colore = "Rosso",
         alimentazione = "benzina",
         kmAttuale = 51000,
-        interventi = interventi
+        interventi = interventi,
+        scadenze = scadenze
+    )
+
+    private fun scadenza(
+        uuid: String = "22222222-2222-4222-8222-222222222222",
+        tipo: String = "bollo",
+        data: String = "2027-01-31"
+    ) = LibrettoJson.ScadenzaDaEsportare(
+        uuid = uuid,
+        tipo = tipo,
+        dataScadenza = data,
+        descrizione = "Bollo auto",
+        kmScadenza = null,
+        stato = "attiva",
+        ricorrenzaMesi = 12,
+        avvisiGiorni = listOf(30, 0)
     )
 
     private fun intervento(
@@ -68,6 +85,41 @@ class LibrettoJsonTest {
         assertEquals("Cambio olio", documento.veicoli[0].interventi[0].operazioni[0].descrizione)
         assertEquals(60.0, documento.veicoli[0].interventi[0].operazioni[0].costo)
         assertEquals(0, documento.interventiScartati)
+        assertEquals(0, documento.scadenzeScartate)
+    }
+
+    @Test
+    fun `le scadenze fanno il giro completo con uuid e ricorrenza`() {
+        val json = esporta(listOf(veicolo(scadenze = listOf(scadenza()))))
+
+        assertTrue(json.contains("\"scadenze\""))
+        assertTrue(json.contains("22222222-2222-4222-8222-222222222222"))
+        val documento = (LibrettoJson.analizza(json) as LibrettoJson.Analisi.Valido).documento
+        val scadenza = documento.veicoli[0].scadenze.single()
+        assertEquals("bollo", scadenza.tipo)
+        assertEquals("2027-01-31", scadenza.dataScadenza)
+        assertEquals(12, scadenza.ricorrenzaMesi)
+        assertEquals(listOf(30, 0), scadenza.avvisiGiorni)
+        assertEquals(0, documento.scadenzeScartate)
+    }
+
+    @Test
+    fun `una scadenza con uuid non valido viene scartata`() {
+        val json = esporta(
+            listOf(
+                veicolo(
+                    scadenze = listOf(
+                        scadenza(uuid = "non-un-uuid"),
+                        scadenza(uuid = "33333333-3333-4333-8333-333333333333", tipo = "assicurazione")
+                    )
+                )
+            )
+        )
+
+        val documento = (LibrettoJson.analizza(json) as LibrettoJson.Analisi.Valido).documento
+        assertEquals(1, documento.veicoli[0].scadenze.size)
+        assertEquals("assicurazione", documento.veicoli[0].scadenze[0].tipo)
+        assertEquals(1, documento.scadenzeScartate)
     }
 
     @Test
@@ -99,7 +151,7 @@ class LibrettoJsonTest {
         )
         assertTrue(
             LibrettoJson.analizza(
-                """{"formato":"altro.formato","versione":1,"veicoli":[]}"""
+                """{"formato":"altro.formato","versione":2,"veicoli":[]}"""
             ) is LibrettoJson.Analisi.NonValido
         )
     }
@@ -114,12 +166,21 @@ class LibrettoJsonTest {
     }
 
     @Test
-    fun `un file senza veicoli leggibili viene rifiutato`() {
+    fun `un backup della versione 1 viene rifiutato`() {
         val json = """{"formato":"${LibrettoJson.FORMATO}","versione":1,"veicoli":[]}"""
+        val analisi = LibrettoJson.analizza(json)
+
+        assertTrue(analisi is LibrettoJson.Analisi.NonValido)
+        assertTrue((analisi as LibrettoJson.Analisi.NonValido).motivo.contains("versione precedente"))
+    }
+
+    @Test
+    fun `un file senza veicoli leggibili viene rifiutato`() {
+        val json = """{"formato":"${LibrettoJson.FORMATO}","versione":2,"veicoli":[]}"""
         assertTrue(LibrettoJson.analizza(json) is LibrettoJson.Analisi.NonValido)
 
         val targaRotta = """
-            {"formato":"${LibrettoJson.FORMATO}","versione":1,
+            {"formato":"${LibrettoJson.FORMATO}","versione":2,
              "veicoli":[{"targa":"X","interventi":[]}]}
         """.trimIndent()
         assertTrue(LibrettoJson.analizza(targaRotta) is LibrettoJson.Analisi.NonValido)
@@ -130,7 +191,7 @@ class LibrettoJsonTest {
     @Test
     fun `gli interventi senza operazioni vengono scartati e contati`() {
         val json = """
-            {"formato":"${LibrettoJson.FORMATO}","versione":1,"veicoli":[
+            {"formato":"${LibrettoJson.FORMATO}","versione":2,"veicoli":[
               {"targa":"AB123CD","interventi":[
                 {"data_intervento":"2026-12-06","operazioni":[]},
                 {"data_intervento":"2026-12-07","operazioni":[
@@ -149,7 +210,7 @@ class LibrettoJsonTest {
     @Test
     fun `un intervento con data impossibile viene scartato`() {
         val json = """
-            {"formato":"${LibrettoJson.FORMATO}","versione":1,"veicoli":[
+            {"formato":"${LibrettoJson.FORMATO}","versione":2,"veicoli":[
               {"targa":"AB123CD","interventi":[
                 {"data_intervento":"2026-02-31","operazioni":[
                   {"tipo":"tagliando","descrizione":"Olio"}
@@ -166,7 +227,7 @@ class LibrettoJsonTest {
     @Test
     fun `un richiamo non valido fa scartare l'intervento`() {
         val json = """
-            {"formato":"${LibrettoJson.FORMATO}","versione":1,"veicoli":[
+            {"formato":"${LibrettoJson.FORMATO}","versione":2,"veicoli":[
               {"targa":"AB123CD","interventi":[
                 {"data_intervento":"2026-12-06","data_richiamo":"domani","operazioni":[
                   {"tipo":"tagliando","descrizione":"Olio"}
@@ -182,7 +243,7 @@ class LibrettoJsonTest {
     @Test
     fun `una descrizione vuota fa scartare l'operazione`() {
         val json = """
-            {"formato":"${LibrettoJson.FORMATO}","versione":1,"veicoli":[
+            {"formato":"${LibrettoJson.FORMATO}","versione":2,"veicoli":[
               {"targa":"AB123CD","interventi":[
                 {"data_intervento":"2026-12-06","operazioni":[
                   {"tipo":"tagliando","descrizione":"   "}
@@ -198,7 +259,7 @@ class LibrettoJsonTest {
     @Test
     fun `i valori fuori scala vengono normalizzati`() {
         val json = """
-            {"formato":"${LibrettoJson.FORMATO}","versione":1,"veicoli":[
+            {"formato":"${LibrettoJson.FORMATO}","versione":2,"veicoli":[
               {"targa":"AB123CD","anno":9999,"km_attuale":-5,"interventi":[
                 {"data_intervento":"2026-12-06","km_richiamo":-1,"operazioni":[
                   {"tipo":"","descrizione":"Olio","km":-3,"costo":-2}
@@ -219,7 +280,7 @@ class LibrettoJsonTest {
     @Test
     fun `i campi facoltativi assenti restano null`() {
         val json = """
-            {"formato":"${LibrettoJson.FORMATO}","versione":1,"veicoli":[
+            {"formato":"${LibrettoJson.FORMATO}","versione":2,"veicoli":[
               {"targa":"AB123CD","interventi":[
                 {"data_intervento":"2026-12-06","client_uuid":"","operazioni":[
                   {"descrizione":"Olio"}
@@ -256,7 +317,7 @@ class LibrettoJsonTest {
         val voci = (1..LibrettoJson.MAX_VEICOLI + 1).joinToString(",") {
             """{"targa":"AB123${'A'}","interventi":[]}"""
         }
-        val json = """{"formato":"${LibrettoJson.FORMATO}","versione":1,"veicoli":[$voci]}"""
+        val json = """{"formato":"${LibrettoJson.FORMATO}","versione":2,"veicoli":[$voci]}"""
 
         val analisi = LibrettoJson.analizza(json)
         assertTrue(analisi is LibrettoJson.Analisi.NonValido)

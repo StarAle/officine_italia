@@ -91,10 +91,13 @@ class LocalDb(context: Context) : SQLiteOpenHelper(context, NOME, null, VERSIONE
                 stato TEXT NOT NULL DEFAULT 'attiva',
                 ricorrenza_mesi INTEGER NULL,
                 avvisi_giorni TEXT NULL,
+                uuid TEXT NOT NULL,
                 FOREIGN KEY (veicolo_id) REFERENCES veicoli(id) ON DELETE CASCADE
             )
             """.trimIndent()
         )
+
+        db.execSQL("CREATE UNIQUE INDEX idx_scadenze_uuid ON scadenze(uuid)")
 
         db.execSQL(
             "CREATE TABLE preferenze (chiave TEXT PRIMARY KEY, valore TEXT NULL)"
@@ -117,6 +120,22 @@ class LocalDb(context: Context) : SQLiteOpenHelper(context, NOME, null, VERSIONE
             // Le scadenze già presenti ricevono l'avviso del giorno stesso.
             db.execSQL("UPDATE scadenze SET avvisi_giorni = '0' WHERE avvisi_giorni IS NULL")
         }
+        if (oldVersion < 4) {
+            db.execSQL("ALTER TABLE scadenze ADD COLUMN uuid TEXT NULL")
+            // Backfill: ogni scadenza esistente riceve un UUID stabile per il
+            // backup/ripristino. SQLite non ha una funzione UUID nativa.
+            val daRileggere = mutableListOf<Long>()
+            db.rawQuery("SELECT id FROM scadenze WHERE uuid IS NULL", null).use { c ->
+                while (c.moveToNext()) daRileggere.add(c.getLong(0))
+            }
+            daRileggere.forEach { id ->
+                db.execSQL(
+                    "UPDATE scadenze SET uuid = ? WHERE id = ?",
+                    arrayOf(java.util.UUID.randomUUID().toString(), id.toString())
+                )
+            }
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS uq_scadenze_uuid ON scadenze(uuid)")
+        }
     }
 
     override fun onConfigure(db: SQLiteDatabase) {
@@ -125,7 +144,7 @@ class LocalDb(context: Context) : SQLiteOpenHelper(context, NOME, null, VERSIONE
 
     companion object {
         const val NOME = "officineitalia.db"
-        const val VERSIONE = 3
+        const val VERSIONE = 4
 
         const val STATO_LOCALE = "locale"
         const val STATO_COLLEGATO = "collegato"
