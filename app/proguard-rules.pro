@@ -21,3 +21,10 @@
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
+
+# Il datepicker di Material non è usato dall'app; le sue utility edge-to-edge
+# chiamano API deprecate su Android 15. R8 può rimuovere queste chiamate.
+-assumenosideeffects class com.google.android.material.internal.EdgeToEdgeUtils {
+    public static void setStatusBarColor(android.view.Window, int);
+    public static void setNavigationBarColor(android.view.Window, int);
+}

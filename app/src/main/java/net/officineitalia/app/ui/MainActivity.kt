@@ -9,7 +9,9 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import android.graphics.Color
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
@@ -46,7 +48,13 @@ class MainActivity : AppCompatActivity() {
         // Android 15+ disegna l'app anche sotto le barre di sistema. Gestiamo
         // gli inset una volta sola qui: contenuto, barra inferiore e FAB
         // restano sempre sopra la barra di navigazione (anche a 3 pulsanti).
-        WindowCompat.setDecorFitsSystemWindows(window, false)
+        // L'app è sempre scura: barre trasparenti con icone chiare anche
+        // quando il sistema è in tema chiaro. Il contenuto sotto le barre è
+        // gestito dal padding degli inset qui sotto.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { vista, insets ->
