@@ -6,6 +6,8 @@ import android.content.Context
 import net.officineitalia.app.data.model.Intervento
 import net.officineitalia.app.data.model.Operazione
 import net.officineitalia.app.data.model.Veicolo
+import net.officineitalia.app.domain.Scadenze
+import java.time.LocalDate
 import java.util.UUID
 
 /**
@@ -331,12 +333,33 @@ class LibrettoLocale(context: Context) {
         "SELECT * FROM scadenze WHERE id = ?", arrayOf(id.toString())
     ).use { c -> if (c.moveToFirst()) c.toScadenzaLocale() else null }
 
+    /**
+     * Una sola scadenza attiva per tipo e veicolo (es. un solo bollo).
+     * In modifica si esclude la scadenza corrente.
+     */
+    fun esisteScadenzaPerTipo(veicoloId: Long, tipo: String, escludiId: Long = 0): Boolean {
+        val sql = if (escludiId > 0) {
+            "SELECT 1 FROM scadenze WHERE veicolo_id = ? AND tipo = ? AND id <> ? LIMIT 1"
+        } else {
+            "SELECT 1 FROM scadenze WHERE veicolo_id = ? AND tipo = ? LIMIT 1"
+        }
+        val args = if (escludiId > 0) {
+            arrayOf(veicoloId.toString(), tipo, escludiId.toString())
+        } else {
+            arrayOf(veicoloId.toString(), tipo)
+        }
+
+        return db.readableDatabase.rawQuery(sql, args).use { c -> c.moveToFirst() }
+    }
+
     fun salvaScadenza(
         veicoloId: Long,
         tipo: String,
         dataScadenza: String,
         descrizione: String?,
-        kmScadenza: Int?
+        kmScadenza: Int?,
+        ricorrenzaMesi: Int? = null,
+        avvisiGiorni: List<Int> = listOf(0)
     ): Long {
         val valori = ContentValues().apply {
             put("veicolo_id", veicoloId)
@@ -345,6 +368,8 @@ class LibrettoLocale(context: Context) {
             put("descrizione", descrizione)
             put("km_scadenza", kmScadenza)
             put("stato", "attiva")
+            put("ricorrenza_mesi", ricorrenzaMesi)
+            put("avvisi_giorni", Scadenze.serializzaAvvisi(avvisiGiorni))
         }
 
         return db.writableDatabase.insert("scadenze", null, valori)
@@ -355,13 +380,17 @@ class LibrettoLocale(context: Context) {
         tipo: String,
         dataScadenza: String,
         descrizione: String?,
-        kmScadenza: Int?
+        kmScadenza: Int?,
+        ricorrenzaMesi: Int? = null,
+        avvisiGiorni: List<Int> = listOf(0)
     ): Boolean {
         val valori = ContentValues().apply {
             put("tipo", tipo)
             put("data_scadenza", dataScadenza)
             put("descrizione", descrizione)
             put("km_scadenza", kmScadenza)
+            put("ricorrenza_mesi", ricorrenzaMesi)
+            put("avvisi_giorni", Scadenze.serializzaAvvisi(avvisiGiorni))
         }
 
         return db.writableDatabase.update(
@@ -369,8 +398,49 @@ class LibrettoLocale(context: Context) {
         ) > 0
     }
 
+    /**
+     * Sposta una scadenza ricorrente alla prima occorrenza futura. La
+     * ricorrenza parte dalla vecchia data, non da oggi, per non perdere
+     * l'anniversario del bollo/assicurazione.
+     */
+    fun rinnovaScadenza(id: Long, oggi: LocalDate = LocalDate.now()): String? {
+        val scadenza = scadenza(id) ?: return null
+        if (!Scadenze.daRinnovare(
+                scadenza.dataScadenza,
+                scadenza.ricorrenzaMesi,
+                scadenza.stato,
+                oggi
+            )
+        ) {
+            return null
+        }
+        val prossima = Scadenze.prossimaData(
+            scadenza.dataScadenza,
+            scadenza.ricorrenzaMesi ?: return null,
+            oggi
+        ) ?: return null
+
+        val valori = ContentValues().apply { put("data_scadenza", prossima) }
+        val aggiornata = db.writableDatabase.update(
+            "scadenze", valori, "id = ?", arrayOf(id.toString())
+        ) > 0
+
+        return if (aggiornata) prossima else null
+    }
+
     fun eliminaScadenza(id: Long): Boolean =
         db.writableDatabase.delete("scadenze", "id = ?", arrayOf(id.toString())) > 0
+
+    /** Scadenze attive con i dati del veicolo, per le notifiche locali. */
+    fun scadenzeNotificabili(): List<ScadenzaNotifica> =
+        db.readableDatabase.rawQuery(
+            """SELECT s.*, v.targa, v.marca, v.modello
+               FROM scadenze s
+               JOIN veicoli v ON v.id = s.veicolo_id
+               WHERE s.stato = 'attiva'
+               ORDER BY s.data_scadenza, s.id""",
+            emptyArray()
+        ).use { c -> buildList { while (c.moveToNext()) add(c.toScadenzaNotifica()) } }
 
     /** Interventi non ancora inviati al server (solo veicoli collegati). */
     fun interventiDaSincronizzare(): List<InterventoLocale> {
@@ -625,7 +695,16 @@ data class ScadenzaLocale(
     val dataScadenza: String,
     val descrizione: String?,
     val kmScadenza: Int?,
-    val stato: String
+    val stato: String,
+    val ricorrenzaMesi: Int? = null,
+    val avvisiGiorni: List<Int> = emptyList()
+)
+
+data class ScadenzaNotifica(
+    val scadenza: ScadenzaLocale,
+    val targa: String,
+    val marca: String?,
+    val modello: String?
 )
 
 /** Intervento così come arriva dal server (sync del libretto). */
@@ -683,7 +762,16 @@ private fun android.database.Cursor.toScadenzaLocale(): ScadenzaLocale = Scadenz
     dataScadenza = getString(getColumnIndexOrThrow("data_scadenza")),
     descrizione = getStringOrNull("descrizione"),
     kmScadenza = getIntOrNull("km_scadenza"),
-    stato = getString(getColumnIndexOrThrow("stato"))
+    stato = getString(getColumnIndexOrThrow("stato")),
+    ricorrenzaMesi = getIntOrNull("ricorrenza_mesi"),
+    avvisiGiorni = Scadenze.parseAvvisi(getStringOrNull("avvisi_giorni"))
+)
+
+private fun android.database.Cursor.toScadenzaNotifica(): ScadenzaNotifica = ScadenzaNotifica(
+    scadenza = toScadenzaLocale(),
+    targa = getString(getColumnIndexOrThrow("targa")),
+    marca = getStringOrNull("marca"),
+    modello = getStringOrNull("modello")
 )
 
 private fun android.database.Cursor.getStringOrNull(colonna: String): String? {

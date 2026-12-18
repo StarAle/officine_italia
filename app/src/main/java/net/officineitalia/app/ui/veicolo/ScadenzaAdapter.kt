@@ -23,7 +23,8 @@ import net.officineitalia.app.util.parseData
  */
 class ScadenzaAdapter(
     private val onModifica: (ScadenzaLocale) -> Unit = {},
-    private val onElimina: (ScadenzaLocale) -> Unit = {}
+    private val onElimina: (ScadenzaLocale) -> Unit = {},
+    private val onRinnova: (ScadenzaLocale) -> Unit = {}
 ) : ListAdapter<ScadenzaLocale, ScadenzaAdapter.Holder>(Diff) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
@@ -34,7 +35,7 @@ class ScadenzaAdapter(
     }
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
-        holder.bind(getItem(position), onModifica, onElimina)
+        holder.bind(getItem(position), onModifica, onElimina, onRinnova)
     }
 
     class Holder(private val binding: RigaScadenzaBinding) : RecyclerView.ViewHolder(binding.root) {
@@ -42,7 +43,8 @@ class ScadenzaAdapter(
         fun bind(
             scadenza: ScadenzaLocale,
             onModifica: (ScadenzaLocale) -> Unit,
-            onElimina: (ScadenzaLocale) -> Unit
+            onElimina: (ScadenzaLocale) -> Unit,
+            onRinnova: (ScadenzaLocale) -> Unit
         ) {
             val data = parseData(scadenza.dataScadenza)
             binding.giorno.text = giornoBreve(scadenza.dataScadenza) ?: "—"
@@ -85,6 +87,11 @@ class ScadenzaAdapter(
             binding.descrizione.text = descrizione
             binding.descrizione.visibility = if (descrizione.isEmpty()) View.GONE else View.VISIBLE
 
+            binding.ricorrenza.text = Scadenze.descrizionePromemoria(
+                scadenza.ricorrenzaMesi,
+                scadenza.avvisiGiorni
+            )
+
             val km = formattaKm(scadenza.kmScadenza)
             binding.km.text = km?.let { binding.root.context.getString(R.string.scadenza_km_riga, it) }
             binding.km.visibility = if (km != null) View.VISIBLE else View.GONE
@@ -94,6 +101,14 @@ class ScadenzaAdapter(
             binding.azioneModifica.visibility = if (modificabile) View.VISIBLE else View.GONE
             binding.azioneModifica.setOnClickListener { onModifica(scadenza) }
             binding.azioneElimina.setOnClickListener { onElimina(scadenza) }
+
+            val rinnovabile = Scadenze.daRinnovare(
+                scadenza.dataScadenza,
+                scadenza.ricorrenzaMesi,
+                scadenza.stato
+            )
+            binding.azioneRinnova.visibility = if (rinnovabile) View.VISIBLE else View.GONE
+            binding.azioneRinnova.setOnClickListener { onRinnova(scadenza) }
         }
     }
 

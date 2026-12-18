@@ -22,6 +22,7 @@ import net.officineitalia.app.R
 import net.officineitalia.app.databinding.ActivityMainBinding
 import net.officineitalia.app.notifications.RichiamiNotifiche
 import net.officineitalia.app.notifications.RichiamiPianificazione
+import net.officineitalia.app.notifications.ScadenzeNotifiche
 import net.officineitalia.app.ui.home.HomeFragment
 import net.officineitalia.app.ui.profilo.ProfiloFragment
 import net.officineitalia.app.ui.richiami.RichiamiFragment
@@ -102,9 +103,12 @@ class MainActivity : AppCompatActivity() {
 
         // Offline-first (D55): si entra sempre, senza alcun login.
         if (savedInstanceState == null) {
-            if (!gestisciIntent(intent)) {
-                mostraPrincipale(HomeFragment())
-            }
+            // Metti sempre la home come base della back stack. Se si arriva
+            // da una notifica, il dettaglio del veicolo viene aggiunto sopra:
+            // la freccia indietro dell'app deve tornare alla home, non
+            // lasciare un contenitore vuoto (schermata nera).
+            mostraPrincipale(HomeFragment())
+            gestisciIntent(intent)
             congedaAvvio()
             segnalaRichiami()
         } else {
@@ -180,7 +184,7 @@ class MainActivity : AppCompatActivity() {
     private fun gestisciIntent(intent: Intent?): Boolean {
         val veicoloId = intent?.getLongExtra(RichiamiNotifiche.EXTRA_VEICOLO, 0L) ?: 0L
         if (veicoloId > 0L && repository.veicolo(veicoloId) != null) {
-            apriVeicolo(veicoloId)
+            apriVeicolo(veicoloId, intent?.getIntExtra(ScadenzeNotifiche.EXTRA_TAB, 0) ?: 0)
             return true
         }
 
@@ -196,6 +200,7 @@ class MainActivity : AppCompatActivity() {
     private fun segnalaRichiami() {
         lifecycleScope.launch(Dispatchers.IO) {
             RichiamiNotifiche(applicationContext).notifica(repository.richiami())
+            ScadenzeNotifiche(applicationContext).notifica(repository.scadenzeNotificabili())
         }
     }
 
@@ -236,8 +241,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Apre il dettaglio di un veicolo. */
-    fun apriVeicolo(veicoloId: Long) {
-        mostraSchermoPieno(VeicoloFragment.nuovo(veicoloId))
+    fun apriVeicolo(veicoloId: Long, tab: Int = 0) {
+        mostraSchermoPieno(VeicoloFragment.nuovo(veicoloId, tab))
     }
 
 }

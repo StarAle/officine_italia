@@ -25,6 +25,7 @@ class RichiamiWorker(
         val app = applicationContext as OfficineApp
         app.repository.sincronizza()
         RichiamiNotifiche(applicationContext).notifica(app.repository.richiami())
+        ScadenzeNotifiche(applicationContext).notifica(app.repository.scadenzeNotificabili())
 
         return Result.success()
     }

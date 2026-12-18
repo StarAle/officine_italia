@@ -210,18 +210,34 @@ class LibrettoRepository(context: Context) {
         tipo: String,
         dataScadenza: String,
         descrizione: String?,
-        kmScadenza: Int?
-    ): Long = locale.salvaScadenza(veicoloId, tipo, dataScadenza, descrizione, kmScadenza)
+        kmScadenza: Int?,
+        ricorrenzaMesi: Int? = null,
+        avvisiGiorni: List<Int> = listOf(0)
+    ): Long = locale.salvaScadenza(
+        veicoloId, tipo, dataScadenza, descrizione, kmScadenza, ricorrenzaMesi, avvisiGiorni
+    )
 
     fun aggiornaScadenza(
         id: Long,
         tipo: String,
         dataScadenza: String,
         descrizione: String?,
-        kmScadenza: Int?
-    ): Boolean = locale.aggiornaScadenza(id, tipo, dataScadenza, descrizione, kmScadenza)
+        kmScadenza: Int?,
+        ricorrenzaMesi: Int? = null,
+        avvisiGiorni: List<Int> = listOf(0)
+    ): Boolean = locale.aggiornaScadenza(
+        id, tipo, dataScadenza, descrizione, kmScadenza, ricorrenzaMesi, avvisiGiorni
+    )
 
     fun eliminaScadenza(id: Long) = locale.eliminaScadenza(id)
+
+    fun rinnovaScadenza(id: Long): String? = locale.rinnovaScadenza(id)
+
+    fun esisteScadenzaPerTipo(veicoloId: Long, tipo: String, escludiId: Long = 0): Boolean =
+        locale.esisteScadenzaPerTipo(veicoloId, tipo, escludiId)
+
+    /** Scadenze attive con veicolo, per le notifiche locali. */
+    fun scadenzeNotificabili() = locale.scadenzeNotificabili()
 
     /**
      * Aggiorna un intervento dell'utente.

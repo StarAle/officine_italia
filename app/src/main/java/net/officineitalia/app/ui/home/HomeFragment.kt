@@ -92,6 +92,8 @@ class HomeFragment : Fragment() {
             carica()
             net.officineitalia.app.notifications.RichiamiNotifiche(requireContext())
                 .notifica(repository.richiami())
+            net.officineitalia.app.notifications.ScadenzeNotifiche(requireContext())
+                .notifica(repository.scadenzeNotificabili())
         }
     }
 

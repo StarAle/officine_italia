@@ -89,6 +89,8 @@ class LocalDb(context: Context) : SQLiteOpenHelper(context, NOME, null, VERSIONE
                 descrizione TEXT NULL,
                 km_scadenza INTEGER NULL,
                 stato TEXT NOT NULL DEFAULT 'attiva',
+                ricorrenza_mesi INTEGER NULL,
+                avvisi_giorni TEXT NULL,
                 FOREIGN KEY (veicolo_id) REFERENCES veicoli(id) ON DELETE CASCADE
             )
             """.trimIndent()
@@ -109,6 +111,12 @@ class LocalDb(context: Context) : SQLiteOpenHelper(context, NOME, null, VERSIONE
             // modificabili (meglio read-only che cancellare dati altrui).
             db.execSQL("UPDATE interventi SET fonte = 'sconosciuta' WHERE sincronizzato = 1")
         }
+        if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE scadenze ADD COLUMN ricorrenza_mesi INTEGER NULL")
+            db.execSQL("ALTER TABLE scadenze ADD COLUMN avvisi_giorni TEXT NULL")
+            // Le scadenze già presenti ricevono l'avviso del giorno stesso.
+            db.execSQL("UPDATE scadenze SET avvisi_giorni = '0' WHERE avvisi_giorni IS NULL")
+        }
     }
 
     override fun onConfigure(db: SQLiteDatabase) {
@@ -117,7 +125,7 @@ class LocalDb(context: Context) : SQLiteOpenHelper(context, NOME, null, VERSIONE
 
     companion object {
         const val NOME = "officineitalia.db"
-        const val VERSIONE = 2
+        const val VERSIONE = 3
 
         const val STATO_LOCALE = "locale"
         const val STATO_COLLEGATO = "collegato"

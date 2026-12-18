@@ -16,6 +16,7 @@ import net.officineitalia.app.ui.MainActivity
 import net.officineitalia.app.ui.common.vestiDaOfficineItalia
 import net.officineitalia.app.ui.intervento.InterventoFragment
 import net.officineitalia.app.ui.scadenza.NuovaScadenzaFragment
+import net.officineitalia.app.notifications.ScadenzeNotifiche
 import net.officineitalia.app.util.formattaKm
 import net.officineitalia.app.util.formattaTarga
 import kotlinx.coroutines.launch
@@ -40,7 +41,8 @@ class VeicoloFragment : Fragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         veicoloId = requireArguments().getLong(ARG_ID)
-        tabSelezionato = savedInstanceState?.getInt(ARG_TAB) ?: 0
+        tabSelezionato = savedInstanceState?.getInt(ARG_TAB)
+            ?: requireArguments().getInt(ARG_TAB, 0)
     }
 
     override fun onCreateView(
@@ -71,13 +73,21 @@ class VeicoloFragment : Fragment() {
                     NuovaScadenzaFragment.modifica(veicoloId, scadenza.id)
                 )
             },
-            onElimina = { scadenza -> confermaEliminazioneScadenza(scadenza.id) }
+            onElimina = { scadenza -> confermaEliminazioneScadenza(scadenza) },
+            onRinnova = { scadenza -> confermaRinnovoScadenza(scadenza) }
         )
         binding.listaScadenze.layoutManager = LinearLayoutManager(requireContext())
         binding.listaScadenze.adapter = scadenzeAdapter
 
         binding.btnIndietro.setOnClickListener {
-            requireActivity().supportFragmentManager.popBackStack()
+            val fm = requireActivity().supportFragmentManager
+            if (fm.backStackEntryCount > 0) {
+                fm.popBackStack()
+            } else {
+                // Difesa: un dettaglio aperto senza base non deve lasciare
+                // una schermata nera. Si torna alla home.
+                (activity as? MainActivity)?.entraNellApp()
+            }
         }
 
         binding.tabs.addTab(binding.tabs.newTab().setText(R.string.veicolo_interventi))
@@ -134,6 +144,8 @@ class VeicoloFragment : Fragment() {
         if (_binding != null) {
             carica()
             sincronizza()
+            ScadenzeNotifiche(requireContext())
+                .notifica(repository.scadenzeNotificabili())
         }
     }
 
@@ -169,17 +181,45 @@ class VeicoloFragment : Fragment() {
             if (scadenze.isEmpty()) View.VISIBLE else View.GONE
     }
 
-    private fun confermaEliminazioneScadenza(id: Long) {
+    private fun confermaEliminazioneScadenza(scadenza: net.officineitalia.app.data.local.ScadenzaLocale) {
         com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.scadenza_elimina_titolo)
             .setMessage(R.string.scadenza_elimina_testo)
             .setNegativeButton(R.string.azione_annulla, null)
             .setPositiveButton(R.string.azione_elimina) { _, _ ->
-                repository.eliminaScadenza(id)
+                ScadenzeNotifiche(requireContext()).cancellaPerId(scadenza.id)
+                repository.eliminaScadenza(scadenza.id)
                 carica()
             }
             .show()
     }
+
+    private fun confermaRinnovoScadenza(
+        scadenza: net.officineitalia.app.data.local.ScadenzaLocale
+    ) {
+        val prossima = scadenza.ricorrenzaMesi?.let {
+            net.officineitalia.app.domain.Scadenze.prossimaData(scadenza.dataScadenza, it)
+        }
+        if (prossima == null) {
+            return
+        }
+
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.scadenza_rinnova_titolo)
+            .setMessage(getString(R.string.scadenza_rinnova_testo, formattaDataLocale(prossima)))
+            .setNegativeButton(R.string.azione_annulla, null)
+            .setPositiveButton(R.string.scadenza_rinnova) { _, _ ->
+                ScadenzeNotifiche(requireContext()).cancellaPerId(scadenza.id)
+                repository.rinnovaScadenza(scadenza.id)
+                carica()
+                ScadenzeNotifiche(requireContext())
+                    .notifica(repository.scadenzeNotificabili())
+            }
+            .show()
+    }
+
+    private fun formattaDataLocale(iso: String): String =
+        net.officineitalia.app.util.formattaData(iso) ?: iso
 
     /** Solo per i veicoli collegati: i locali non hanno nulla da inviare. */
     private fun sincronizza() {
@@ -254,8 +294,11 @@ class VeicoloFragment : Fragment() {
         private const val ARG_ID = "veicolo_id"
         private const val ARG_TAB = "tab_selezionato"
 
-        fun nuovo(veicoloId: Long): VeicoloFragment = VeicoloFragment().apply {
-            arguments = Bundle().apply { putLong(ARG_ID, veicoloId) }
+        fun nuovo(veicoloId: Long, tab: Int = 0): VeicoloFragment = VeicoloFragment().apply {
+            arguments = Bundle().apply {
+                putLong(ARG_ID, veicoloId)
+                putInt(ARG_TAB, tab)
+            }
         }
     }
 }
