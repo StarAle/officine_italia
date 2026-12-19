@@ -9,10 +9,9 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
-import androidx.activity.SystemBarStyle
-import androidx.activity.enableEdgeToEdge
-import android.graphics.Color
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
@@ -48,15 +47,18 @@ class MainActivity : AppCompatActivity() {
         // Android 15+ disegna l'app anche sotto le barre di sistema. Gestiamo
         // gli inset una volta sola qui: contenuto, barra inferiore e FAB
         // restano sempre sopra la barra di navigazione (anche a 3 pulsanti).
-        // L'app è sempre scura: barre trasparenti con icone chiare anche
-        // quando il sistema è in tema chiaro. Il contenuto sotto le barre è
-        // gestito dal padding degli inset qui sotto.
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
-        )
+        //
+        // Non usiamo enableEdgeToEdge(): la sua implementazione di
+        // compatibilità richiama API deprecate su Android < 15. Qui usiamo
+        // solo API non deprecate, mantenendo Android 11 compatibile.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        WindowInsetsControllerCompat(window, binding.root).apply {
+            // L'app è sempre scura: icone chiare anche se il sistema è chiaro.
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { vista, insets ->
             val barre = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars()

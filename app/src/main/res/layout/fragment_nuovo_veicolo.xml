@@ -73,7 +73,11 @@
                 android:layout_height="wrap_content"
                 android:inputType="textCapCharacters"
                 android:letterSpacing="0.08"
-                android:maxLength="10" />
+                android:maxLength="10" 
+                android:imeOptions="actionNext"
+                android:nextFocusForward="@id/marca"
+                android:nextFocusDown="@id/marca"
+                />
         </com.google.android.material.textfield.TextInputLayout>
 
         <LinearLayout
@@ -95,7 +99,12 @@
                     style="@style/Widget.OfficineItalia.TextInputEditText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="textCapWords" />
+                    android:inputType="textCapWords" 
+                    android:imeOptions="actionNext"
+                    android:nextFocusForward="@id/modello"
+                    android:nextFocusDown="@id/modello"
+                    android:nextFocusRight="@id/modello"
+                    />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -111,7 +120,12 @@
                     style="@style/Widget.OfficineItalia.TextInputEditText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="textCapWords" />
+                    android:inputType="textCapWords" 
+                    android:imeOptions="actionNext"
+                    android:nextFocusForward="@id/anno"
+                    android:nextFocusDown="@id/anno"
+                    android:nextFocusLeft="@id/marca"
+                    />
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
 
@@ -135,7 +149,12 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
-                    android:maxLength="4" />
+                    android:maxLength="4" 
+                    android:imeOptions="actionNext"
+                    android:nextFocusForward="@id/colore"
+                    android:nextFocusDown="@id/colore"
+                    android:nextFocusRight="@id/colore"
+                    />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -151,7 +170,12 @@
                     style="@style/Widget.OfficineItalia.TextInputEditText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="textCapWords" />
+                    android:inputType="textCapWords" 
+                    android:imeOptions="actionNext"
+                    android:nextFocusForward="@id/km"
+                    android:nextFocusDown="@id/km"
+                    android:nextFocusLeft="@id/anno"
+                    />
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
 
@@ -169,7 +193,11 @@
                 style="@style/Widget.OfficineItalia.TextInputEditText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="number" />
+                android:inputType="number" 
+                android:imeOptions="actionNext"
+                android:nextFocusForward="@id/vin"
+                android:nextFocusDown="@id/vin"
+                />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -185,7 +213,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="textCapCharacters"
-                android:maxLength="17" />
+                android:maxLength="17" 
+                android:imeOptions="actionNext"
+                android:nextFocusForward="@id/alimentazione"
+                android:nextFocusDown="@id/alimentazione"
+                />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -200,7 +232,9 @@
                 style="@style/Widget.OfficineItalia.AutoComplete"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="text" />
+                android:inputType="text" 
+                android:imeOptions="actionDone"
+                />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.button.MaterialButton
