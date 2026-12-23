@@ -141,7 +141,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginEnd="6dp"
-                android:hint="@string/veicolo_anno">
+                android:hint="@string/veicolo_anno_hint">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/anno"

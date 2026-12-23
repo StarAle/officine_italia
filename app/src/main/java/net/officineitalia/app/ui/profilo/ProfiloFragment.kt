@@ -8,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
@@ -253,15 +254,42 @@ class ProfiloFragment : Fragment() {
     }
 
     private fun confermaUscita() {
-        MaterialAlertDialogBuilder(requireContext())
+        val dialogo = MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.profilo_scollega)
             .setMessage(R.string.profilo_scollega_conferma)
             .setNegativeButton(R.string.azione_annulla, null)
-            .setPositiveButton(R.string.profilo_scollega) { _, _ ->
-                repository.scollega()
-                aggiorna()
+            .setPositiveButton(R.string.profilo_scollega, null)
+            .create()
+
+        dialogo.setOnShowListener {
+            val pulsante = dialogo.getButton(AlertDialog.BUTTON_POSITIVE)
+            pulsante.setOnClickListener {
+                pulsante.isEnabled = false
+                lifecycleScope.launch {
+                    when (val esito = repository.scollega()) {
+                        is net.officineitalia.app.data.api.ApiResult.Ok -> {
+                            dialogo.dismiss()
+                            aggiorna()
+                            avviso(getString(R.string.profilo_scollega_fatto))
+                        }
+                        is net.officineitalia.app.data.api.ApiResult.Errore -> {
+                            pulsante.isEnabled = true
+                            avviso(esito.message)
+                        }
+                        net.officineitalia.app.data.api.ApiResult.Rete -> {
+                            pulsante.isEnabled = true
+                            avviso(getString(R.string.errore_rete))
+                        }
+                        net.officineitalia.app.data.api.ApiResult.NonAutenticato -> {
+                            dialogo.dismiss()
+                            aggiorna()
+                            avviso(getString(R.string.profilo_scollega_fatto))
+                        }
+                    }
+                }
             }
-            .show()
+        }
+        dialogo.show()
     }
 
     private fun confermaEliminazioneAccount() {

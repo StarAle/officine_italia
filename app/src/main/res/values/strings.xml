@@ -74,6 +74,7 @@
     <string name="veicolo_km_attuali">KM ATTUALI</string>
     <string name="veicolo_alimentazione">ALIMENTAZIONE</string>
     <string name="veicolo_anno">ANNO</string>
+    <string name="veicolo_anno_hint">Anno</string>
 
     <!-- Intervento -->
     <string name="intervento_titolo">Nuovo intervento</string>
@@ -146,7 +147,8 @@
     <string name="profilo_elimina_account_conferma">L’account verrà eliminato dal server: l’officina non vedrà più il tuo profilo e i tuoi veicoli non saranno più sincronizzati. I dati restano su questo telefono come veicoli locali.</string>
     <string name="profilo_elimina_account_fatto">Account eliminato dal server.</string>
     <string name="profilo_elimina_account_fallito">Non è stato possibile eliminare l’account.</string>
-    <string name="profilo_scollega_conferma">Il libretto resterà su questo telefono, ma non sarà più sincronizzato. Potrai ricollegarti quando vuoi.</string>
+    <string name="profilo_scollega_conferma">Il libretto resterà su questo telefono, ma non sarà più sincronizzato. Per completare lo scollegamento serve la connessione; potrai ricollegarti quando vuoi.</string>
+    <string name="profilo_scollega_fatto">Scollegato dall’officina.</string>
 
     <string name="veicolo_elimina">Elimina</string>
     <string name="veicolo_elimina_titolo">Eliminare questo veicolo?</string>

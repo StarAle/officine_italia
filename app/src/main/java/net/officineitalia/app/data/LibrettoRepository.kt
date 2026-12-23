@@ -702,8 +702,32 @@ class LibrettoRepository(context: Context) {
     fun veicoloLocale(targa: String): VeicoloLocale? =
         locale.veicoloPerTarga(TargaNormalizer.normalizza(targa))
 
-    /** Rimuove il legame col server. I dati locali restano. */
-    fun scollega() = session.clear()
+    /**
+     * Rimuove il legame col server. I dati locali restano.
+     *
+     * Lo scollegamento è consentito solo se il server riesce a revocare il
+     * token: in caso di errore di rete il collegamento resta intatto, così
+     * l'app e la web app non possono mostrare stati diversi. Se il token è
+     * già scaduto/revocato (401), il server ha già fatto il suo lavoro e si
+     * può completare la pulizia locale.
+     */
+    suspend fun scollega(): ApiResult<Unit> {
+        if (!session.isLoggedIn) {
+            locale.scollegaTutti()
+            session.clear()
+            return ApiResult.Ok(Unit)
+        }
+
+        return when (val esito = chiamataApi { api.logout() }) {
+            is ApiResult.Ok, is ApiResult.NonAutenticato -> {
+                locale.scollegaTutti()
+                session.clear()
+                ApiResult.Ok(Unit)
+            }
+            is ApiResult.Errore -> esito
+            is ApiResult.Rete -> esito
+        }
+    }
 
     /**
      * Cancella l'account sul server (GDPR). Gli account collegati non hanno
